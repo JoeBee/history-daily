@@ -1,23 +1,39 @@
 .quiz-container {
     max-width: 800px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 12px;
+    margin-top: 40px;
+}
+
+.test-controls {
+    margin-bottom: 16px;
+    text-align: right;
 }
 
 .question-card {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
+}
+
+.question-header {
+    margin-bottom: 8px;
+
+    h3 {
+        margin: 0 0 4px 0;
+        font-size: 1rem;
+        color: #666;
+    }
 }
 
 .question-text {
-    font-size: 1.2rem;
-    margin: 20px 0;
+    font-size: 1.1rem;
+    margin: 0;
 }
 
 .answer-input {
     display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    margin-bottom: 16px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
 }
 
 .full-width {
@@ -25,24 +41,25 @@
 }
 
 .score-display {
-    margin-top: 16px;
-    padding: 12px;
+    margin-top: 8px;
+    padding: 8px;
     border-radius: 4px;
     background-color: #f5f5f5;
 
     .score-info {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 4px;
 
         .score {
             font-weight: bold;
-            font-size: 1.1em;
+            font-size: 1em;
         }
 
         .explanation {
             color: #666;
             font-style: italic;
+            font-size: 0.9em;
         }
     }
 }
@@ -58,8 +75,8 @@
 }
 
 .score-description {
-    font-size: 1.2rem;
-    margin: 20px 0;
+    font-size: 1.1rem;
+    margin: 12px 0;
     color: #666;
 }
 
@@ -67,16 +84,26 @@
 .already-played,
 .offline-message {
     text-align: center;
-    margin-top: 24px;
+    margin-top: 16px;
+}
+
+mat-card-content {
+    padding: 12px !important;
+}
+
+mat-card {
+    margin-bottom: 12px !important;
 }
 
 @media (max-width: 768px) {
     .quiz-container {
-        padding: 10px;
+        padding: 8px;
+        margin-top: 32px;
     }
 
     .answer-input {
         flex-direction: column;
+        gap: 8px;
     }
 
     .answer-input button {

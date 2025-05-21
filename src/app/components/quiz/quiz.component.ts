@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, QueryList, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -43,6 +43,7 @@ interface DailyData {
   styleUrls: ['./quiz.component.scss']
 })
 export class QuizComponent implements OnInit {
+  @ViewChildren('answerInput') answerInputs!: QueryList<ElementRef>;
   questions: Question[] = [];
   currentQuestionIndex = 0;
   totalScore = 0;
@@ -51,8 +52,7 @@ export class QuizComponent implements OnInit {
   private genAI: GoogleGenerativeAI;
   private db: any;
 
-  // today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
-  today = '2025-05-23'; // TODO TODO TODO TODO: remove this 
+  today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
 
   constructor(
     private snackBar: MatSnackBar,
@@ -204,7 +204,16 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
       if (index < this.questions.length - 1) {
         this.currentQuestionIndex++;
+        // Focus on the next input after a short delay to ensure the view is updated
+        setTimeout(() => {
+          const inputs = this.answerInputs.toArray();
+          if (inputs[index + 1]) {
+            inputs[index + 1].nativeElement.focus();
+          }
+        }, 100);
       } else {
+        // For the final question, increment currentQuestionIndex to show results
+        this.currentQuestionIndex++;
         this.saveResults();
       }
     } catch (error) {
@@ -242,5 +251,16 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     this.snackBar.open('You are offline. Please check your internet connection.', 'Close', {
       duration: 5000
     });
+  }
+
+  clearLocalStorage() {
+    // Clear all localStorage items that start with 'played_' or 'results_'
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('played_') || key.startsWith('results_')) {
+        localStorage.removeItem(key);
+      }
+    });
+    // Reload the page to reset the state
+    window.location.reload();
   }
 } 

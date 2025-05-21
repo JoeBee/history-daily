@@ -1,4 +1,10 @@
 <div class="quiz-container">
+    <div class="test-controls">
+        <button mat-raised-button color="warn" (click)="clearLocalStorage()">
+            Clear Local Storage (Test)
+        </button>
+    </div>
+
     <div *ngIf="!isOnline" class="offline-message">
         <mat-card>
             <mat-card-content>
@@ -12,14 +18,16 @@
         <div *ngFor="let question of questions; let i = index">
             <mat-card class="question-card" *ngIf="i <= currentQuestionIndex">
                 <mat-card-content>
-                    <h3>Question {{i + 1}} of 5</h3>
-                    <p class="question-text">{{question.question}}</p>
+                    <div class="question-header">
+                        <h3>Question {{i + 1}} of 5</h3>
+                        <p class="question-text">{{question.question}}</p>
+                    </div>
                     <div class="answer-input">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Your answer (max 3 words)</mat-label>
                             <input matInput [(ngModel)]="question.user_answer" (keyup.enter)="submitAnswer(i)"
-                                maxlength="50" placeholder="Type your answer here"
-                                [disabled]="i < currentQuestionIndex">
+                                maxlength="50" placeholder="Type your answer here" [disabled]="i < currentQuestionIndex"
+                                #answerInput>
                         </mat-form-field>
                         <button mat-raised-button color="primary" (click)="submitAnswer(i)"
                             [disabled]="!question.user_answer || i < currentQuestionIndex">
@@ -43,9 +51,9 @@
                     <h2>Quiz Complete!</h2>
                     <p>Your total score: {{totalScore}}</p>
                     <p class="score-description">{{getScoreDescription()}}</p>
-                    <button mat-raised-button color="primary" (click)="viewResults()">
+                    <!-- <button mat-raised-button color="primary" (click)="viewResults()">
                         View Results
-                    </button>
+                    </button> -->
                 </mat-card-content>
             </mat-card>
         </div>

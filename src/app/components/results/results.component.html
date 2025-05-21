@@ -1,0 +1,48 @@
+<div class="results-container">
+    <mat-card *ngIf="results">
+        <mat-card-header>
+            <mat-card-title>Your Results for {{results.date}}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <div class="total-score">
+                <h2>Total Score: {{results.totalScore}}</h2>
+                <p class="score-description">{{getScoreDescription()}}</p>
+            </div>
+
+            <div class="questions-results">
+                <div *ngFor="let question of results.questions" class="question-result">
+                    <h3>Question {{question.id}}</h3>
+                    <p class="question-text">{{question.question}}</p>
+                    <div class="answer-details">
+                        <p><strong>Your Answer:</strong> {{question.user_answer}}</p>
+                        <p><strong>Correct Answer:</strong> {{question.correct_answer}}</p>
+                        <p class="score"
+                            [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
+                            Score: {{question.score}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </mat-card-content>
+        <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="shareResults()">
+                <mat-icon>share</mat-icon>
+                Share Results
+            </button>
+            <button mat-raised-button (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                Back to Quiz
+            </button>
+        </mat-card-actions>
+    </mat-card>
+
+    <mat-card *ngIf="!results" class="no-results">
+        <mat-card-content>
+            <h2>No Results Found</h2>
+            <p>You haven't completed today's quiz yet.</p>
+            <button mat-raised-button color="primary" (click)="goBack()">
+                Take Today's Quiz
+            </button>
+        </mat-card-content>
+    </mat-card>
+</div>
