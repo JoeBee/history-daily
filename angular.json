@@ -51,8 +51,8 @@
                             "budgets": [
                                 {
                                     "type": "initial",
-                                    "maximumWarning": "500kb",
-                                    "maximumError": "1mb"
+                                    "maximumWarning": "1.5mb",
+                                    "maximumError": "2mb"
                                 },
                                 {
                                     "type": "anyComponentStyle",
@@ -61,8 +61,7 @@
                                 }
                             ],
                             "outputHashing": "all",
-                            "serviceWorker": true,
-                            "ngswConfigPath": "ngsw-config.json"
+                            "serviceWorker": "ngsw-config.json"
                         },
                         "development": {
                             "optimization": false,

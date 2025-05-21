@@ -5,8 +5,9 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import { ThemeService } from './services/theme.service';
+import { InfoDialogComponent } from './components/info-dialog/info-dialog.component';
 
 @Component({
   selector: 'app-root',
@@ -27,7 +28,7 @@ export class AppComponent implements OnInit {
 
   constructor(
     private themeService: ThemeService,
-    private snackBar: MatSnackBar
+    private dialog: MatDialog
   ) { }
 
   ngOnInit() {
@@ -41,14 +42,8 @@ export class AppComponent implements OnInit {
   }
 
   openInfo() {
-    this.snackBar.open(
-      'Answer 5 history questions each day. Get points based on accuracy. Play once per day!',
-      'Close',
-      {
-        duration: 5000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom'
-      }
-    );
+    this.dialog.open(InfoDialogComponent, {
+      width: '400px'
+    });
   }
 } 

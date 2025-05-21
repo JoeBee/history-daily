@@ -15,6 +15,12 @@
     flex: 1 1 auto;
 }
 
+// Add styles for larger info button
+button[aria-label="Info"] {
+    transform: scale(1.5);
+    margin-right: 16px; // Add some margin to prevent overlap
+}
+
 .content {
     margin-top: 0px;
     padding: 20px;

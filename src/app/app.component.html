@@ -4,16 +4,16 @@
     <button mat-icon-button (click)="openInfo()" aria-label="Info">
         <mat-icon>info</mat-icon>
     </button>
-    <button mat-icon-button (click)="toggleTheme()" aria-label="Toggle theme">
+    <!-- <button mat-icon-button (click)="toggleTheme()" aria-label="Toggle theme">
         <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
+    </button> -->
 </mat-toolbar>
 
-<div class="history-banner" style="background-color: green">
+<div class="history-banner">
     <h1>Test Your Historical Knowledge</h1>
-    <p>Five questions each day to challenge your understanding of world history</p>
+    <p>History Quest: Your Daily Journey Through Time</p>
 </div>
 
-<main class="content" style="background-color: red;">
+<main class="content">
     <router-outlet></router-outlet>
 </main>
