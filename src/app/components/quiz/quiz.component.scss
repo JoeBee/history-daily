@@ -1,21 +1,21 @@
 .quiz-container {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 12px;
-    margin-top: 40px;
+    padding: 4px;
+    margin-top: 0;
 }
 
 .test-controls {
-    margin-bottom: 16px;
+    margin-bottom: 0px;
     text-align: right;
 }
 
 .question-card {
-    margin-bottom: 16px;
+    margin-bottom: 0px;
 }
 
 .question-header {
-    margin-bottom: 8px;
+    margin-bottom: 0px;
 
     h3 {
         margin: 0 0 4px 0;
@@ -31,9 +31,9 @@
 
 .answer-input {
     display: flex;
-    gap: 8px;
+    gap: 0px;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 0px;
 }
 
 .full-width {
@@ -103,7 +103,7 @@ mat-card {
 
     .answer-input {
         flex-direction: column;
-        gap: 8px;
+        gap: 2px;
     }
 
     .answer-input button {

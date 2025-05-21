@@ -63,9 +63,25 @@ export class ResultsComponent implements OnInit {
 
     const emailSubject = `My History Daily Results for ${this.results.date}`;
     const emailBody = this.generateEmailBody();
-    const mailtoLink = `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
-    window.location.href = mailtoLink;
+    // Copy to clipboard
+    navigator.clipboard.writeText(emailBody).then(() => {
+      this.snackBar.open('Results copied to clipboard', 'Close', {
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    }).catch(err => {
+      this.snackBar.open('Failed to copy results', 'Close', {
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    });
+
+    // const mailtoLink = `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    // console.log(emailBody);
+    // window.location.href = mailtoLink;
   }
 
   private generateEmailBody(): string {
@@ -74,12 +90,23 @@ export class ResultsComponent implements OnInit {
     let body = `My History Daily Results for ${this.results.date}\n\n`;
     body += `Total Score: ${this.results.totalScore}\n\n`;
 
+    let totalScore = 0;
     this.results.questions.forEach((q, index) => {
-      body += `Question ${index + 1}: ${q.question}\n`;
-      body += `My Answer: ${q.user_answer}\n`;
-      body += `Correct Answer: ${q.correct_answer}\n`;
-      body += `Score: ${q.score}\n\n`;
+      // body += `Question ${index + 1}: ${q.question}\n`;
+      // body += `My Answer: ${q.user_answer}\n`;
+      // body += `Correct Answer: ${q.correct_answer}\n`;
+      body += `Q${index + 1}: ${q.score}\n`;
+      totalScore += q.score ?? 0;
     });
+
+    body += `Total Score: ${totalScore}\n\n`;
+
+    // // Show snackbar message
+    // this.snackBar.open('Score copied to clipboard', 'Close', {
+    //   duration: 2000,
+    //   horizontalPosition: 'center',
+    //   verticalPosition: 'bottom'
+    // });
 
     return body;
   }
