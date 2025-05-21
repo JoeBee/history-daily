@@ -39,131 +39,8 @@ interface DailyData {
     MatProgressBarModule,
     MatSnackBarModule
   ],
-  template: `
-    <div class="quiz-container">
-      <div *ngIf="!isOnline" class="offline-message">
-        <mat-card>
-          <mat-card-content>
-            <h2>You are offline</h2>
-            <p>Please check your internet connection to play the quiz.</p>
-          </mat-card-content>
-        </mat-card>
-      </div>
-
-      <div *ngIf="isOnline && !hasPlayedToday" class="quiz-content">
-        <div *ngFor="let question of questions; let i = index">
-          <mat-card class="question-card" *ngIf="currentQuestionIndex === i">
-            <mat-card-content>
-              <h3>Question {{i + 1}} of 5</h3>
-              <p class="question-text">{{question.question}}</p>
-              <div class="answer-input">
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Your answer (max 3 words)</mat-label>
-                  <input matInput
-                         [(ngModel)]="question.user_answer"
-                         (keyup.enter)="submitAnswer(i)"
-                         maxlength="50"
-                         placeholder="Type your answer here">
-                </mat-form-field>
-                <button mat-raised-button
-                        color="primary"
-                        (click)="submitAnswer(i)"
-                        [disabled]="!question.user_answer">
-                  Submit
-                </button>
-              </div>
-              <div *ngIf="question.score !== undefined" class="score-display"
-                   [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score < 50}">
-                Score: {{question.score}}
-              </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
-
-        <div *ngIf="currentQuestionIndex === questions.length" class="quiz-complete">
-          <mat-card>
-            <mat-card-content>
-              <h2>Quiz Complete!</h2>
-              <p>Your total score: {{totalScore}}</p>
-              <p class="score-description">{{getScoreDescription()}}</p>
-              <button mat-raised-button color="primary" (click)="viewResults()">
-                View Results
-              </button>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </div>
-
-      <div *ngIf="hasPlayedToday" class="already-played">
-        <mat-card>
-          <mat-card-content>
-            <h2>You've already played today!</h2>
-            <p>Come back tomorrow for new questions.</p>
-            <button mat-raised-button color="primary" (click)="viewResults()">
-              View Today's Results
-            </button>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .quiz-container {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .question-card {
-      margin-bottom: 20px;
-    }
-
-    .question-text {
-      font-size: 1.2rem;
-      margin: 20px 0;
-    }
-
-    .answer-input {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .full-width {
-      width: 100%;
-    }
-
-    .score-display {
-      margin-top: 10px;
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
-
-    .quiz-complete, .already-played, .offline-message {
-      text-align: center;
-      margin-top: 40px;
-    }
-
-    .score-description {
-      font-size: 1.2rem;
-      margin: 20px 0;
-      color: #666;
-    }
-
-    @media (max-width: 768px) {
-      .quiz-container {
-        padding: 10px;
-      }
-
-      .answer-input {
-        flex-direction: column;
-      }
-
-      .answer-input button {
-        width: 100%;
-      }
-    }
-  `]
+  templateUrl: './quiz.component.html',
+  styleUrls: ['./quiz.component.scss']
 })
 export class QuizComponent implements OnInit {
   questions: Question[] = [];
@@ -272,8 +149,8 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         generationConfig: { temperature: 2.0 }
       });
       const response = await result.response;
-      const text = response.text();
-      const cleaned = text.replace(/```json|```/g, '').trim();
+      const responseText = response.text();
+      const cleaned = responseText.replace(/```json|```/g, '').trim();
       const data = JSON.parse(cleaned);
       this.questions = data.questions;
 
@@ -296,11 +173,14 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
     const prompt = `
-    Grade the following answer for historical accuracy 
+    Grade the following answer for historical accuracy.
     Partial credit is allowed if the answer is close to the correct answer.
-    Patial credit for spelling errors.
-    Return a score between 0 and 100 along with a short explanation.
-    Grade on a scale of 0-100: 
+    Partial credit for spelling errors.
+    
+    Please provide your response in the following format:
+    Score: [number between 0-100]
+    Explanation: [brief explanation of the grade]
+
     Question: "${this.questions[index].question}" 
     Correct Answer: "${this.questions[index].correct_answer}" 
     User Answer: "${this.questions[index].user_answer}"`;
@@ -309,8 +189,8 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const responseText = response.text();
-      const scoreMatch = responseText.match(/\*\*Score:\s*(\d+)\/100\*\*/);
-      const explanationMatch = responseText.match(/\*\*Explanation:\*\*\s*([\s\S]*?)(?=\n\n|$)/);
+      const scoreMatch = responseText.match(/Score:\s*(\d+)/);
+      const explanationMatch = responseText.match(/Explanation:\s*([\s\S]*?)(?=\n\n|$)/);
 
       const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
       const explanation = explanationMatch ? explanationMatch[1].trim() : '';

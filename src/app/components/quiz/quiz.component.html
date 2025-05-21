@@ -1,0 +1,65 @@
+<div class="quiz-container">
+    <div *ngIf="!isOnline" class="offline-message">
+        <mat-card>
+            <mat-card-content>
+                <h2>You are offline</h2>
+                <p>Please check your internet connection to play the quiz.</p>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <div *ngIf="isOnline && !hasPlayedToday" class="quiz-content">
+        <div *ngFor="let question of questions; let i = index">
+            <mat-card class="question-card" *ngIf="i <= currentQuestionIndex">
+                <mat-card-content>
+                    <h3>Question {{i + 1}} of 5</h3>
+                    <p class="question-text">{{question.question}}</p>
+                    <div class="answer-input">
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Your answer (max 3 words)</mat-label>
+                            <input matInput [(ngModel)]="question.user_answer" (keyup.enter)="submitAnswer(i)"
+                                maxlength="50" placeholder="Type your answer here"
+                                [disabled]="i < currentQuestionIndex">
+                        </mat-form-field>
+                        <button mat-raised-button color="primary" (click)="submitAnswer(i)"
+                            [disabled]="!question.user_answer || i < currentQuestionIndex">
+                            Submit
+                        </button>
+                    </div>
+                    <div *ngIf="i < currentQuestionIndex" class="score-display"
+                        [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
+                        <div class="score-info">
+                            <span class="score">Score: {{question.score}}</span>
+                            <span class="explanation">{{question.explanation}}</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div *ngIf="currentQuestionIndex === questions.length" class="quiz-complete">
+            <mat-card>
+                <mat-card-content>
+                    <h2>Quiz Complete!</h2>
+                    <p>Your total score: {{totalScore}}</p>
+                    <p class="score-description">{{getScoreDescription()}}</p>
+                    <button mat-raised-button color="primary" (click)="viewResults()">
+                        View Results
+                    </button>
+                </mat-card-content>
+            </mat-card>
+        </div>
+    </div>
+
+    <div *ngIf="hasPlayedToday" class="already-played">
+        <mat-card>
+            <mat-card-content>
+                <h2>You've already played today!</h2>
+                <p>Come back tomorrow for new questions.</p>
+                <button mat-raised-button color="primary" (click)="viewResults()">
+                    View Today's Results
+                </button>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>
