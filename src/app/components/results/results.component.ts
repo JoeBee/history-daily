@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { DateTime } from 'luxon';
 
 interface Question {
   id: number;
@@ -41,7 +42,7 @@ export class ResultsComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
       this.results = JSON.parse(savedResults);

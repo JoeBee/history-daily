@@ -264,14 +264,4 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     });
   }
 
-  // clearLocalStorage() {
-  //   // Clear all localStorage items that start with 'played_' or 'results_'
-  //   Object.keys(localStorage).forEach(key => {
-  //     if (key.startsWith('played_') || key.startsWith('results_')) {
-  //       localStorage.removeItem(key);
-  //     }
-  //   });
-  //   // Reload the page to reset the state
-  //   window.location.reload();
-  // }
 } 
