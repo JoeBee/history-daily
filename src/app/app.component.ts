@@ -32,18 +32,31 @@ export class AppComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.isDarkTheme = this.themeService.getIsDarkTheme();
+    this.isDarkTheme = false;
+    // TODO this.isDarkTheme = this.themeService.getIsDarkTheme();
     this.themeService.setTheme(this.isDarkTheme);
   }
 
-  toggleTheme() {
-    this.isDarkTheme = !this.isDarkTheme;
-    this.themeService.setTheme(this.isDarkTheme);
-  }
+  // TODO: Add theme toggle
+  // toggleTheme() {
+  //   this.isDarkTheme = !this.isDarkTheme;
+  //   this.themeService.setTheme(this.isDarkTheme);
+  // }
 
   openInfo() {
     this.dialog.open(InfoDialogComponent, {
       width: '400px'
     });
+  }
+
+  clearLocalStorage() {
+    // Clear all localStorage items that start with 'played_' or 'results_'
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('played_') || key.startsWith('results_')) {
+        localStorage.removeItem(key);
+      }
+    });
+    // Reload the page to reset the state
+    window.location.reload();
   }
 } 

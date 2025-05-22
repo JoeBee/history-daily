@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { initializeApp } from 'firebase/app';
@@ -37,7 +38,8 @@ interface DailyData {
     MatInputModule,
     MatButtonModule,
     MatProgressBarModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatIconModule
   ],
   templateUrl: './quiz.component.html',
   styleUrls: ['./quiz.component.scss']
@@ -247,20 +249,29 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     this.router.navigate(['/results']);
   }
 
+  shareResults() {
+    const shareText = `I scored ${this.totalScore} points on today's History Quiz! Can you beat my score?`;
+    navigator.clipboard.writeText(shareText).then(() => {
+      this.snackBar.open('Results copied to clipboard!', 'Close', {
+        duration: 3000
+      });
+    });
+  }
+
   private showOfflineMessage() {
     this.snackBar.open('You are offline. Please check your internet connection.', 'Close', {
       duration: 5000
     });
   }
 
-  clearLocalStorage() {
-    // Clear all localStorage items that start with 'played_' or 'results_'
-    Object.keys(localStorage).forEach(key => {
-      if (key.startsWith('played_') || key.startsWith('results_')) {
-        localStorage.removeItem(key);
-      }
-    });
-    // Reload the page to reset the state
-    window.location.reload();
-  }
+  // clearLocalStorage() {
+  //   // Clear all localStorage items that start with 'played_' or 'results_'
+  //   Object.keys(localStorage).forEach(key => {
+  //     if (key.startsWith('played_') || key.startsWith('results_')) {
+  //       localStorage.removeItem(key);
+  //     }
+  //   });
+  //   // Reload the page to reset the state
+  //   window.location.reload();
+  // }
 } 

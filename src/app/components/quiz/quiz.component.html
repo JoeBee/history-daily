@@ -1,9 +1,9 @@
 <div class="quiz-container">
-    <div class="test-controls">
+    <!-- <div class="test-controls">
         <button mat-raised-button color="warn" (click)="clearLocalStorage()">
             Clear Local Storage (Test)
         </button>
-    </div>
+    </div> -->
 
     <mat-card *ngIf="!isOnline">
         <mat-card-content>
@@ -48,6 +48,12 @@
                 <p>Your total score: {{totalScore}}</p>
                 <p class="score-description">{{getScoreDescription()}}</p>
             </mat-card-content>
+            <mat-card-actions>
+                <button mat-raised-button color="primary" (click)="shareResults()">
+                    <mat-icon>share</mat-icon>
+                    Share Results
+                </button>
+            </mat-card-actions>
         </mat-card>
     </ng-container>
 
