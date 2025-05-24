@@ -30,7 +30,14 @@
                 <div *ngIf="i < currentQuestionIndex" class="score-display"
                     [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
                     <div class="score-info">
-                        <span class="score">Score: {{question.score}}</span>
+                        <span class="score">Score: {{question.score}}
+                            <span *ngIf="question.score !== undefined && question.score === 100">🏆</span>
+                            <span
+                                *ngIf="question.score !== undefined && question.score >= 80 && question.score < 100">🌟</span>
+                            <span
+                                *ngIf="question.score !== undefined && question.score >= 50 && question.score < 80">👍</span>
+                            <span *ngIf="question.score !== undefined && question.score < 50">😕</span>
+                        </span>
                         <span class="explanation">{{question.explanation}}</span>
                     </div>
                 </div>
@@ -40,7 +47,12 @@
         <mat-card *ngIf="currentQuestionIndex === questions.length">
             <mat-card-content>
                 <h2>Quiz Complete!</h2>
-                <p>Your total score: {{totalScore}}</p>
+                <p>Your total score: {{totalScore}}
+                    <span *ngIf="totalScore / questions.length === 100">🏆</span>
+                    <span *ngIf="totalScore / questions.length >= 80 && totalScore / questions.length < 100">🌟</span>
+                    <span *ngIf="totalScore / questions.length >= 50 && totalScore / questions.length < 80">👍</span>
+                    <span *ngIf="totalScore / questions.length < 50">😕</span>
+                </p>
                 <p class="score-description">{{getScoreDescription()}}</p>
             </mat-card-content>
             <mat-card-actions>

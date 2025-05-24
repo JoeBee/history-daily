@@ -55,6 +55,12 @@
         .score {
             font-weight: bold;
             font-size: 1em;
+
+            span {
+                font-size: 2em;
+                vertical-align: middle;
+                margin-left: 4px;
+            }
         }
 
         .explanation {
@@ -90,6 +96,14 @@
 
 mat-card-content {
     padding: 12px !important;
+
+    p {
+        span {
+            font-size: 2em;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+    }
 }
 
 mat-card {

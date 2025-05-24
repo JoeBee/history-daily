@@ -135,7 +135,7 @@ export class QuizComponent implements OnInit {
       : 'None';
 
     const randomSeed = Math.floor(Math.random() * 1000000);
-    const prompt = `
+    const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous questions:
 ${previousQuestionsText}
@@ -147,7 +147,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
     try {
       const result = await model.generateContent({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
         generationConfig: { temperature: 2.0 }
       });
       const response = await result.response;
@@ -174,11 +174,12 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     if (!this.questions[index].user_answer) return;
 
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const prompt = `
+    const answerAiPrompt = `
     Grade the following answer for historical accuracy.
     Partial credit is allowed if the answer is close to the correct answer.
     Partial credit for spelling errors.
-    
+    Do not deduct points for the user's answer not being in the exact same format as the correct answer.
+    Do not deduct points for capitalization differences.
     Please provide your response in the following format:
     Score: [number between 0-100]
     Explanation: [brief explanation of the grade]
@@ -188,7 +189,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     User Answer: "${this.questions[index].user_answer}"`;
 
     try {
-      const result = await model.generateContent(prompt);
+      const result = await model.generateContent(answerAiPrompt);
       const response = await result.response;
       const responseText = response.text();
       const scoreMatch = responseText.match(/Score:\s*(\d+)/);
