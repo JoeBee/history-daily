@@ -23,10 +23,17 @@ interface Question {
   explanation?: string;
 }
 
-interface DailyData {
+interface QuizResults {
   date: string;
   questions: Question[];
+  totalScore: number;
 }
+
+// interface QuizResults2 {
+//   date: string;
+//   questions: Question[];
+//   totalScore: number;
+// }
 
 @Component({
   selector: 'app-quiz',
@@ -53,6 +60,7 @@ export class QuizComponent implements OnInit {
   hasPlayedToday = false;
   private genAI: GoogleGenerativeAI;
   private db: any;
+  results: QuizResults | null = null;
 
   today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
 
@@ -102,7 +110,7 @@ export class QuizComponent implements OnInit {
     // console.log('*** docSnap.data:', docSnap?.data());
     if (docSnap.exists()) {
       console.log('Document exists:', docSnap.data());
-      const data = docSnap.data() as DailyData;
+      const data = docSnap.data() as QuizResults;
       this.questions = data.questions;
     } else {
       // Generate new questions using Gemini AI
@@ -140,6 +148,7 @@ Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous questions:
 ${previousQuestionsText}
 Each answer should be 3 words or less.
+All questions asked should have an unambiguous correct answer.
 Question should be listed easiest to most difficult.
 Use this random seed for variety: ${randomSeed}.
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
@@ -181,15 +190,22 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     Do not deduct points for the user's answer not being in the exact same format as the correct answer.
     Do not deduct points for capitalization differences.
     Please provide your response in the following format:
-    Score: [number between 0-100]
-    Explanation: [brief explanation of the grade]
+    Score: [number between 0-100].
+    Explanation: [brief explanation of the grade].
 
+    'Explanation' should explain the grade in a way that is easy to understand and provide the correct answer.
     Question: "${this.questions[index].question}" 
     Correct Answer: "${this.questions[index].correct_answer}" 
     User Answer: "${this.questions[index].user_answer}"`;
 
     try {
-      const result = await model.generateContent(answerAiPrompt);
+      // const result = await model.generateContent(answerAiPrompt);
+      const result = await model.generateContent({
+        contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
+        generationConfig: { temperature: 0.0 } // We want the answer to be deterministic
+      });
+
+
       const response = await result.response;
       const responseText = response.text();
       const scoreMatch = responseText.match(/Score:\s*(\d+)/);
@@ -210,8 +226,9 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         // Focus on the next input after a short delay to ensure the view is updated
         setTimeout(() => {
           const inputs = this.answerInputs.toArray();
-          if (inputs[index + 1]) {
-            inputs[index + 1].nativeElement.focus();
+          // Since questions are displayed in reverse order, we need to focus on the previous input
+          if (inputs[inputs.length - 1 - index - 1]) {
+            inputs[inputs.length - 1 - index - 1].nativeElement.focus();
           }
         }, 100);
       } else {
@@ -219,6 +236,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         this.currentQuestionIndex++;
         this.saveResults();
       }
+      this.saveResults(); // Save results after every question
     } catch (error) {
       console.error('Error grading answer:', error);
       this.snackBar.open('Error grading answer. Please try again.', 'Close', {
@@ -250,13 +268,61 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     this.router.navigate(['/results']);
   }
 
+  // 'shareResults()' only works if the user has completed today
   shareResults() {
-    const shareText = `I scored ${this.totalScore} points on today's History Quiz! Can you beat my score?`;
-    navigator.clipboard.writeText(shareText).then(() => {
-      this.snackBar.open('Results copied to clipboard!', 'Close', {
-        duration: 3000
+
+    const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
+    const savedResults = localStorage.getItem(`results_${today}`);
+    if (savedResults) {
+      this.results = JSON.parse(savedResults);
+    }
+
+    if (!this.results) return;
+
+    const emailSubject = `My History Daily Results for ${this.results.date}`;
+    const emailBody = this.generateEmailBody();
+
+    // Copy to clipboard
+    navigator.clipboard.writeText(emailBody).then(() => {
+      this.snackBar.open('Results copied to clipboard', 'Close', {
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    }).catch(err => {
+      this.snackBar.open('Failed to copy results', 'Close', {
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
       });
     });
+  }
+
+  private generateEmailBody(): string {
+    if (!this.results) return '';
+
+    let body = `My History Daily Results for ${this.results.date}\n\n`;
+    body += `Total Score: ${this.results.totalScore}\n\n`;
+
+    let totalScore = 0;
+    this.results.questions.forEach((q, index) => {
+      // body += `Question ${index + 1}: ${q.question}\n`;
+      // body += `My Answer: ${q.user_answer}\n`;
+      // body += `Correct Answer: ${q.correct_answer}\n`;
+      body += `Q${index + 1}: ${q.score}\n`;
+      totalScore += q.score ?? 0;
+    });
+
+    body += `Total Score: ${totalScore}\n\n`;
+
+    // // Show snackbar message
+    // this.snackBar.open('Score copied to clipboard', 'Close', {
+    //   duration: 2000,
+    //   horizontalPosition: 'center',
+    //   verticalPosition: 'bottom'
+    // });
+
+    return body;
   }
 
   private showOfflineMessage() {

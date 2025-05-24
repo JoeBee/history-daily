@@ -62,7 +62,7 @@ export class ResultsComponent implements OnInit {
   shareResults() {
     if (!this.results) return;
 
-    const emailSubject = `My History Daily Results for ${this.results.date}`;
+    // const emailSubject = `My History Daily Results for ${this.results.date}`;
     const emailBody = this.generateEmailBody();
 
     // Copy to clipboard
