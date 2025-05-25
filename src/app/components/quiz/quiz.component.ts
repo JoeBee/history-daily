@@ -55,8 +55,10 @@ interface QuizResults {
 export class QuizComponent implements OnInit {
   @ViewChildren('answerInput') answerInputs!: QueryList<ElementRef>;
   questions: Question[] = [];
+  // answers: (string | undefined)[];
   currentQuestionIndex = 0;
   totalScore = 0;
+
   isOnline = navigator.onLine;
   hasPlayedToday = false;
   private genAI: GoogleGenerativeAI;
@@ -88,32 +90,79 @@ export class QuizComponent implements OnInit {
       return;
     }
 
-    // const today = new Date().toISOString().split('T')[0];
     const hasPlayed = localStorage.getItem(`played_${this.today}`);
-    if (hasPlayed) {
-      this.hasPlayedToday = true;
-      return;
-    }
+    const savedResults = localStorage.getItem(`results_${this.today}`);
 
-    await this.loadQuestions();
-    console.log('Questions loaded:', this.questions);
+    if (hasPlayed && savedResults) {
+      const parsedResults = JSON.parse(savedResults) as QuizResults;
+
+      if (parsedResults) {
+        this.results = parsedResults;
+        this.questions = parsedResults.questions;
+        this.totalScore = parsedResults.totalScore;
+
+        // Find the last unanswered question
+        const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+        this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+
+        // Only set hasPlayedToday if all questions are answered
+        this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+      }
+    } else {
+      await this.loadQuestions();
+      console.log('Questions loaded:', this.questions);
+    }
+  }
+
+  private loadInProgress() {
+    console.log('*** loading in progress ***');
+    const savedResults = localStorage.getItem(`results_${this.today}`);
+
+    if (savedResults) {
+      const parsedResults = JSON.parse(savedResults) as QuizResults;
+      console.log('*** loading in progress', parsedResults);
+      this.results = parsedResults;
+      this.questions = parsedResults.questions;
+      this.totalScore = parsedResults.totalScore;
+
+      // Find the last unanswered question to set the current question index
+      const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+      this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+
+      // Only set hasPlayedToday if all questions are answered
+      this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+    }
   }
 
   private async loadQuestions() {
-    // let today = new Date().toISOString().split('T')[0];
-
-    // today = '5025-05-21'; // TODO TODO TODO TODO: remove this 
-    // await deleteDoc(doc(this.db, 'daily_data', today)); // TODO TODO TODO TODO: remove this 
+    console.log('*** loadQuestions ***');
 
     const docRef = doc(this.db, 'daily_data', this.today);
     const docSnap = await getDoc(docRef);
 
     console.log('*** docSnap:', docSnap);
-    // console.log('*** docSnap.data:', docSnap?.data());
     if (docSnap.exists()) {
       console.log('Document exists:', docSnap.data());
       const data = docSnap.data() as QuizResults;
       this.questions = data.questions;
+
+      // Check if user has any saved progress
+      const savedResults = localStorage.getItem(`results_${this.today}`);
+      if (savedResults) {
+        const savedData = JSON.parse(savedResults);
+        // Merge saved answers with questions
+        this.questions = this.questions.map(q => {
+          const savedQuestion = savedData.questions.find((sq: Question) => sq.id === q.id);
+          if (savedQuestion) {
+            return { ...q, user_answer: savedQuestion.user_answer, score: savedQuestion.score, explanation: savedQuestion.explanation };
+          }
+          return q;
+        });
+        this.totalScore = savedData.totalScore;
+        // Find the last unanswered question
+        const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+        this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+      }
     } else {
       // Generate new questions using Gemini AI
       console.log('Generating new questions...');
@@ -181,6 +230,10 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     }
   }
 
+  areAllQuestionsAnswered(): boolean {
+    return this.questions.every(q => q.user_answer !== undefined && q.user_answer.trim() !== '');
+  }
+
   async submitAnswer(index: number) {
     if (!this.questions[index].user_answer) return;
 
@@ -201,12 +254,10 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     User Answer: "${this.questions[index].user_answer}"`;
 
     try {
-      // const result = await model.generateContent(answerAiPrompt);
       const result = await model.generateContent({
         contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
         generationConfig: { temperature: 0.0 } // We want the answer to be deterministic
       });
-
 
       const response = await result.response;
       const responseText = response.text();
@@ -234,9 +285,11 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
           }
         }, 100);
       } else {
-        // For the final question, increment currentQuestionIndex to show results
-        this.currentQuestionIndex++;
-        this.saveResults();
+        // Only increment currentQuestionIndex to show results if all questions are answered
+        if (this.areAllQuestionsAnswered()) {
+          this.currentQuestionIndex++;
+          this.saveResults();
+        }
       }
       this.saveResults(); // Save results after every question
     } catch (error) {

@@ -10,7 +10,7 @@
 
     <ng-container *ngIf="isOnline && !hasPlayedToday">
 
-        <mat-card *ngIf="currentQuestionIndex === questions.length">
+        <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered()">
             <mat-card-content>
 
                 <mat-card-actions style="display: flex; justify-content: space-between; align-items: center;">
