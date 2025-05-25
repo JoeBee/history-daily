@@ -1,25 +1,20 @@
-<mat-toolbar color="primary" class="toolbar">
+<mat-toolbar color="primary" class="toolbar" style="margin-bottom: 0px;">
     <span class="toolbar-spacer"></span>
     <span class="toolbar-title">History Trivia Served Daily</span>
     <span class="toolbar-spacer"></span>
     <button mat-icon-button (click)="openInfo()" aria-label="Info">
         <mat-icon>info</mat-icon>
     </button>
-    <!-- <button mat-icon-button (click)="toggleTheme()" aria-label="Toggle theme">
-        <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button> -->
 
     <button mat-raised-button color="warn" (click)="clearLocalStorage()">
-        Clear Local Storage (Test)
+        X
     </button>
-
 </mat-toolbar>
 
-<div class="history-banner">
-    <!-- <h1>Test Your Historical Knowledge</h1> -->
-    <p>History Quest: Your Daily Journey Through Time</p>
-</div>
+<!-- <div class="history-banner">
+    <p>Your Daily Journey Through Time</p>
+</div> -->
 
-<main class="content">
+<main class="content" style="margin-top: 40px;">
     <router-outlet></router-outlet>
 </main>

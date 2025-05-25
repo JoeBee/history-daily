@@ -7,7 +7,6 @@
         </mat-card-content>
     </mat-card>
 
-
     <ng-container *ngIf="isOnline && !hasPlayedToday">
 
         <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered()">
@@ -29,12 +28,6 @@
 
                 <p class="score-description">{{getScoreDescription()}}</p>
             </mat-card-content>
-            <!-- <mat-card-actions>
-                <button mat-raised-button color="primary" (click)="shareResults()">
-                    <mat-icon>share</mat-icon>
-                    Share Results
-                </button>
-            </mat-card-actions> -->
         </mat-card>
 
         <mat-card class="question-card" *ngFor="let question of questions.slice().reverse(); let i = index"
@@ -79,7 +72,7 @@
     <mat-card *ngIf="hasPlayedToday">
         <mat-card-content>
             <h2>You've already played today!</h2>
-            <p>Come back tomorrow for new questions.</p>
+            <p>Come back tomorrow to continue your daily journey through time.</p>
             <button mat-raised-button color="primary" (click)="viewResults()">
                 View Today's Results
             </button>
