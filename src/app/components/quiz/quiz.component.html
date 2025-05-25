@@ -31,7 +31,8 @@
         </mat-card>
 
         <mat-card class="question-card" *ngFor="let question of questions.slice().reverse(); let i = index"
-            [style.display]="(questions.length - 1 - i) <= currentQuestionIndex ? 'block' : 'none'">
+            [style.display]="(questions.length - 1 - i) <= currentQuestionIndex ? 'block' : 'none'"
+            [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndex}">
             <mat-card-content>
                 <div class="question-header">
                     <h3>Question {{questions.length - i}} of 5</h3>
