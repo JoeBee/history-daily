@@ -12,21 +12,29 @@
 
         <mat-card *ngIf="currentQuestionIndex === questions.length">
             <mat-card-content>
-                <h2>Quiz Complete!</h2>
+
+                <mat-card-actions style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>Quiz Complete!</h2>
+                    <button mat-raised-button color="primary" (click)="shareResults()">
+                        <mat-icon>share</mat-icon>
+                        Share Results
+                    </button>
+                </mat-card-actions>
                 <p>Your total score: {{totalScore}}
                     <span *ngIf="totalScore / questions.length === 100">🏆</span>
                     <span *ngIf="totalScore / questions.length >= 80 && totalScore / questions.length < 100">🌟</span>
                     <span *ngIf="totalScore / questions.length >= 50 && totalScore / questions.length < 80">👍</span>
                     <span *ngIf="totalScore / questions.length < 50">😕</span>
                 </p>
+
                 <p class="score-description">{{getScoreDescription()}}</p>
             </mat-card-content>
-            <mat-card-actions>
+            <!-- <mat-card-actions>
                 <button mat-raised-button color="primary" (click)="shareResults()">
                     <mat-icon>share</mat-icon>
                     Share Results
                 </button>
-            </mat-card-actions>
+            </mat-card-actions> -->
         </mat-card>
 
         <mat-card class="question-card" *ngFor="let question of questions.slice().reverse(); let i = index"

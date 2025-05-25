@@ -1,0 +1,72 @@
+import { Injectable } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { DateTime } from 'luxon';
+
+interface Question {
+    id: number;
+    question: string;
+    correct_answer: string;
+    user_answer?: string;
+    score?: number;
+}
+
+interface QuizResults {
+    date: string;
+    questions: Question[];
+    totalScore: number;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ShareService {
+    constructor(private snackBar: MatSnackBar) { }
+
+    shareResults(results: QuizResults | null) {
+        if (!results) return;
+
+        const emailBody = this.generateEmailBody(results);
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(emailBody).then(() => {
+            this.snackBar.open('Results copied to clipboard', 'Close', {
+                duration: 2000,
+                horizontalPosition: 'center',
+                verticalPosition: 'bottom'
+            });
+        }).catch(err => {
+            this.snackBar.open('Failed to copy results', 'Close', {
+                duration: 2000,
+                horizontalPosition: 'center',
+                verticalPosition: 'bottom'
+            });
+        });
+    }
+
+    private getScoreEmoji(score: number): string {
+        if (score >= 90) return '🌟';  // Star
+        if (score >= 75) return '✨';  // Sparkles
+        if (score >= 60) return '👍';  // Thumbs up
+        if (score >= 40) return '😊';  // Smiling face
+        return '📖';  // Book
+    }
+
+    private generateEmailBody(results: QuizResults): string {
+        let body = `My History Daily Results for ${results.date}\n\n`;
+        body += `Total Score: ${results.totalScore}\n\n`;
+
+        let totalScore = 0;
+        results.questions.forEach((q, index) => {
+            const score = q.score ?? 0;
+            const emoji = this.getScoreEmoji(score);
+            body += `Q${index + 1}: ${score} ${emoji}\n`;
+            totalScore += score;
+        });
+
+        const averageScore = totalScore / results.questions.length;
+        const overallEmoji = this.getScoreEmoji(averageScore);
+        body += `\nTotal Score: ${totalScore} ${overallEmoji}\n\n`;
+
+        return body;
+    }
+} 

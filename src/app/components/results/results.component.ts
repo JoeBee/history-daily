@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { DateTime } from 'luxon';
+import { ShareService } from '../../services/share.service';
 
 interface Question {
   id: number;
@@ -38,7 +39,8 @@ export class ResultsComponent implements OnInit {
 
   constructor(
     private snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private shareService: ShareService
   ) { }
 
   ngOnInit() {
@@ -60,59 +62,19 @@ export class ResultsComponent implements OnInit {
   }
 
   shareResults() {
-    if (!this.results) return;
-
-    // const emailSubject = `My History Daily Results for ${this.results.date}`;
-    const emailBody = this.generateEmailBody();
-
-    // Copy to clipboard
-    navigator.clipboard.writeText(emailBody).then(() => {
-      this.snackBar.open('Results copied to clipboard', 'Close', {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom'
-      });
-    }).catch(err => {
-      this.snackBar.open('Failed to copy results', 'Close', {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom'
-      });
-    });
-
-    // const mailtoLink = `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-    // console.log(emailBody);
-    // window.location.href = mailtoLink;
-  }
-
-  private generateEmailBody(): string {
-    if (!this.results) return '';
-
-    let body = `My History Daily Results for ${this.results.date}\n\n`;
-    body += `Total Score: ${this.results.totalScore}\n\n`;
-
-    let totalScore = 0;
-    this.results.questions.forEach((q, index) => {
-      // body += `Question ${index + 1}: ${q.question}\n`;
-      // body += `My Answer: ${q.user_answer}\n`;
-      // body += `Correct Answer: ${q.correct_answer}\n`;
-      body += `Q${index + 1}: ${q.score}\n`;
-      totalScore += q.score ?? 0;
-    });
-
-    body += `Total Score: ${totalScore}\n\n`;
-
-    // // Show snackbar message
-    // this.snackBar.open('Score copied to clipboard', 'Close', {
-    //   duration: 2000,
-    //   horizontalPosition: 'center',
-    //   verticalPosition: 'bottom'
-    // });
-
-    return body;
+    this.shareService.shareResults(this.results);
   }
 
   goBack() {
     this.router.navigate(['/']);
+  }
+
+  getScoreEmoji(): string {
+    if (!this.results) return '';
+    const score = this.results.totalScore / this.results.questions.length;
+    if (score === 100) return '🏆';
+    if (score >= 80) return '🌟';
+    if (score >= 50) return '👍';
+    return '😕';
   }
 } 

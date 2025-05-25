@@ -13,6 +13,7 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
+import { ShareService } from '../../services/share.service';
 
 interface Question {
   id: number;
@@ -66,7 +67,8 @@ export class QuizComponent implements OnInit {
 
   constructor(
     private snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private shareService: ShareService
   ) {
     // Initialize Firebase
     const app = initializeApp(environment.firebase);
@@ -268,61 +270,13 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     this.router.navigate(['/results']);
   }
 
-  // 'shareResults()' only works if the user has completed today
   shareResults() {
-
     const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
       this.results = JSON.parse(savedResults);
     }
-
-    if (!this.results) return;
-
-    const emailSubject = `My History Daily Results for ${this.results.date}`;
-    const emailBody = this.generateEmailBody();
-
-    // Copy to clipboard
-    navigator.clipboard.writeText(emailBody).then(() => {
-      this.snackBar.open('Results copied to clipboard', 'Close', {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom'
-      });
-    }).catch(err => {
-      this.snackBar.open('Failed to copy results', 'Close', {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom'
-      });
-    });
-  }
-
-  private generateEmailBody(): string {
-    if (!this.results) return '';
-
-    let body = `My History Daily Results for ${this.results.date}\n\n`;
-    body += `Total Score: ${this.results.totalScore}\n\n`;
-
-    let totalScore = 0;
-    this.results.questions.forEach((q, index) => {
-      // body += `Question ${index + 1}: ${q.question}\n`;
-      // body += `My Answer: ${q.user_answer}\n`;
-      // body += `Correct Answer: ${q.correct_answer}\n`;
-      body += `Q${index + 1}: ${q.score}\n`;
-      totalScore += q.score ?? 0;
-    });
-
-    body += `Total Score: ${totalScore}\n\n`;
-
-    // // Show snackbar message
-    // this.snackBar.open('Score copied to clipboard', 'Close', {
-    //   duration: 2000,
-    //   horizontalPosition: 'center',
-    //   verticalPosition: 'bottom'
-    // });
-
-    return body;
+    this.shareService.shareResults(this.results);
   }
 
   private showOfflineMessage() {

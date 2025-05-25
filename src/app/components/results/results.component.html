@@ -1,11 +1,18 @@
 <div class="results-container">
     <mat-card *ngIf="results">
-        <mat-card-header>
-            <mat-card-title>Your Results for {{results.date}}</mat-card-title>
-        </mat-card-header>
+        <div class="results-header-row">
+            <h2 class="results-title">Quiz Complete!</h2>
+            <button mat-raised-button color="primary" (click)="shareResults()" class="share-btn">
+                <mat-icon>share</mat-icon>
+                Share Results
+            </button>
+        </div>
         <mat-card-content>
             <div class="total-score">
-                <h2>Total Score: {{results.totalScore}}</h2>
+                <div class="score-line">
+                    <span>Your total score: {{results.totalScore}}</span>
+                    <span style="font-size:2em; vertical-align:middle; margin-left:8px;">{{ getScoreEmoji() }}</span>
+                </div>
                 <p class="score-description">{{getScoreDescription()}}</p>
             </div>
 
@@ -25,10 +32,6 @@
             </div>
         </mat-card-content>
         <mat-card-actions>
-            <button mat-raised-button color="primary" (click)="shareResults()">
-                <mat-icon>share</mat-icon>
-                Share Results
-            </button>
             <button mat-raised-button (click)="goBack()">
                 <mat-icon>arrow_back</mat-icon>
                 Back to Quiz

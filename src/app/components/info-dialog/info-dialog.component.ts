@@ -4,15 +4,17 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-    selector: 'app-info-dialog',
-    standalone: true,
-    imports: [CommonModule, MatDialogModule, MatButtonModule],
-    template: `
+  selector: 'app-info-dialog',
+  standalone: true,
+  imports: [CommonModule, MatDialogModule, MatButtonModule],
+  template: `
     <h2 mat-dialog-title>How to Play</h2>
     <mat-dialog-content>
       <ul>
         <li>Answer 5 history questions each day</li>
         <li>Get points based on your accuracy</li>
+        <li>Answers are case-insensitive</li>
+        <li>All answers are 3 words or less</li>
         <li>Questions are different each day</li>
         <li>You can only play once per day</li>
         <li>Track your progress and improve your historical knowledge</li>
@@ -22,7 +24,7 @@ import { MatButtonModule } from '@angular/material/button';
       <button mat-button (click)="dialogRef.close()">Close</button>
     </mat-dialog-actions>
   `,
-    styles: [`
+  styles: [`
     mat-dialog-content {
       padding: 20px;
     }
@@ -36,5 +38,5 @@ import { MatButtonModule } from '@angular/material/button';
   `]
 })
 export class InfoDialogComponent {
-    constructor(public dialogRef: MatDialogRef<InfoDialogComponent>) { }
+  constructor(public dialogRef: MatDialogRef<InfoDialogComponent>) { }
 } 
