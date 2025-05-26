@@ -38,7 +38,7 @@
 
 .full-width {
     margin-right: 20px;
-    width: 100%;
+    width: 300px;
 }
 
 .score-display {
@@ -121,6 +121,11 @@ mat-card {
         gap: 2px;
     }
 
+    .full-width {
+        width: 100%;
+        margin-right: 0;
+    }
+
     .answer-input button {
         width: 100%;
     }
@@ -140,7 +145,7 @@ mat-card {
         bottom: 0;
         border: 2px solid #2196f3;
         border-radius: 4px;
-        animation: borderAnimation 2s linear infinite;
+        animation: borderAnimation 5s linear infinite;
     }
 }
 

@@ -64,12 +64,16 @@ mat-card-actions {
 }
 
 .results-header-row {
+    // background-color: yellow;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    width: 100%;
+    align-items: center;
+    width: 97%;
     margin-bottom: 0;
-    padding: 0;
+    // margin-right: 16px;
+    padding: 0 12px;
+
+    box-sizing: border-box;
 }
 
 .results-title {
@@ -78,12 +82,12 @@ mat-card-actions {
     font-weight: 500;
     flex: 1 1 auto;
     line-height: 1.2;
+    padding-right: 16px;
 }
 
 .share-btn {
-    margin-left: 24px;
+    flex-shrink: 0;
     white-space: nowrap;
-    align-self: flex-start;
 }
 
 mat-card {
@@ -93,6 +97,21 @@ mat-card {
 @media (max-width: 768px) {
     .results-container {
         padding: 0px;
+    }
+
+    .results-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .results-title {
+        text-align: center;
+        padding-right: 0;
+    }
+
+    .share-btn {
+        width: 100%;
     }
 
     mat-card-actions {

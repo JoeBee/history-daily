@@ -12,18 +12,34 @@
         <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered()">
             <mat-card-content>
 
-                <mat-card-actions style="display: flex; justify-content: space-between; align-items: center;">
+                <mat-card-actions style=" display: flex; justify-content: space-between; align-items: center;">
                     <h2>Quiz Complete!</h2>
-                    <button mat-raised-button color="primary" (click)="shareResults()">
+                    <button mat-raised-button color="primary" (click)="shareResults()" style="padding: 16px;">
                         <mat-icon>share</mat-icon>
                         Share Results
                     </button>
                 </mat-card-actions>
+                <!-- {{totalScore / questions.length}} -->
                 <p>Your total score: {{totalScore}}
                     <span *ngIf="totalScore / questions.length === 100">🏆</span>
-                    <span *ngIf="totalScore / questions.length >= 80 && totalScore / questions.length < 100">🌟</span>
-                    <span *ngIf="totalScore / questions.length >= 50 && totalScore / questions.length < 80">👍</span>
-                    <span *ngIf="totalScore / questions.length < 50">😕</span>
+
+                    <span *ngIf="totalScore / questions.length >= 90 
+                        && totalScore / questions.length < 100">🌟</span>
+
+                    <span *ngIf="totalScore / questions.length >= 75 
+                        && totalScore / questions.length < 90">✨</span>
+
+                    <span *ngIf="totalScore / questions.length >= 60 
+                        && totalScore / questions.length < 75">😊</span>
+
+                    <span *ngIf="totalScore / questions.length >= 40 
+                        && totalScore / questions.length < 60">👍</span>
+
+                    <span *ngIf="totalScore / questions.length >= 20 
+                        && totalScore / questions.length < 40">😕</span>
+
+                    <span *ngIf="totalScore / questions.length < 40">📖</span>
+
                 </p>
 
                 <p class="score-description">{{getScoreDescription()}}</p>
@@ -40,9 +56,9 @@
                 </div>
                 <div class="answer-input">
                     <mat-form-field appearance="outline" class="full-width">
-                        <mat-label>Your answer (max 3 words)</mat-label>
+                        <mat-label>Your answer (max 35 characters)</mat-label>
                         <input matInput [(ngModel)]="question.user_answer"
-                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="50"
+                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35"
                             placeholder="Type your answer here"
                             [disabled]="(questions.length - 1 - i) < currentQuestionIndex" #answerInput>
                     </mat-form-field>

@@ -100,6 +100,7 @@ export class QuizComponent implements OnInit {
         this.results = parsedResults;
         this.questions = parsedResults.questions;
         this.totalScore = parsedResults.totalScore;
+        console.log('*** 111 totalScore:', this.totalScore);
 
         // Find the last unanswered question
         const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
@@ -124,6 +125,7 @@ export class QuizComponent implements OnInit {
       this.results = parsedResults;
       this.questions = parsedResults.questions;
       this.totalScore = parsedResults.totalScore;
+      console.log('*** 222 totalScore:', this.totalScore);
 
       // Find the last unanswered question to set the current question index
       const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
@@ -159,6 +161,8 @@ export class QuizComponent implements OnInit {
           return q;
         });
         this.totalScore = savedData.totalScore;
+        console.log('*** 333 totalScore:', this.totalScore);
+
         // Find the last unanswered question
         const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
         this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
@@ -198,8 +202,9 @@ export class QuizComponent implements OnInit {
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous questions:
 ${previousQuestionsText}
-Each answer should be 3 words or less.
-All questions asked should have an unambiguous correct answer.
+Each answer should be very short.
+All questions asked should have an unambiguous short correct answer.
+Answers are limited to 35 characters.
 Question should be listed easiest to most difficult.
 Use this random seed for variety: ${randomSeed}.
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
@@ -241,7 +246,12 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     const answerAiPrompt = `
     Grade the following answer for historical accuracy.
     Partial credit is allowed if the answer is close to the correct answer.
+
+    For dates, decuct 1 point for every year off, maximum deduction of 100 points for this question.
+    For names, if the core identifier is present, partial credit is allowed.
+
     Partial credit for spelling errors.
+
     Do not deduct points for the user's answer not being in the exact same format as the correct answer.
     Do not deduct points for capitalization differences.
     Please provide your response in the following format:
@@ -249,9 +259,10 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     Explanation: [brief explanation of the grade].
 
     'Explanation' should explain the grade in a way that is easy to understand and provide the correct answer.
-    Question: "${this.questions[index].question}" 
-    Correct Answer: "${this.questions[index].correct_answer}" 
-    User Answer: "${this.questions[index].user_answer}"`;
+
+    - Question: "${this.questions[index].question}" 
+    - Correct Answer: "${this.questions[index].correct_answer}" 
+    - User Answer: "${this.questions[index].user_answer}"`;
 
     try {
       const result = await model.generateContent({
@@ -312,11 +323,11 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
   getScoreDescription(): string {
     const score = this.totalScore / this.questions.length;
-    if (score >= 90) return 'Outstanding! You\'re a history master!';
-    if (score >= 75) return 'Excellent! Your historical knowledge is impressive!';
-    if (score >= 60) return 'Good job! You know your history well!';
-    if (score >= 40) return 'Not bad! Keep learning about history!';
-    return 'Keep studying! History is fascinating!';
+    if (score >= 90) return "Outstanding! You’re a true historian of the ages!";
+    if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
+    if (score >= 60) return "Well done! You've got a solid grasp of history’s key events!";
+    if (score >= 40) return "Not bad! You’re on your way to becoming a time-traveling expert!";
+    return "Keep digging! Every historian starts with curiosity!";
   }
 
   viewResults() {

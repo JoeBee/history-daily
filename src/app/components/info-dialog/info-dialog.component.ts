@@ -8,7 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
   standalone: true,
   imports: [CommonModule, MatDialogModule, MatButtonModule],
   template: `
-    <h2 mat-dialog-title>How to Play</h2>
+    <h2 mat-dialog-title>Time Traveler's Guide</h2>
     <mat-dialog-content>
       <ul>
         <li>Answer 5 history questions each day</li>
@@ -17,7 +17,7 @@ import { MatButtonModule } from '@angular/material/button';
         <li>All answers are 3 words or less</li>
         <li>Questions are different each day</li>
         <li>You can only play once per day</li>
-        <li>Track your progress and improve your historical knowledge</li>
+        <li>Embark on a new journey through history each day to test your knowledge as a true time traveler</li>
       </ul>
     </mat-dialog-content>
     <mat-dialog-actions align="end">

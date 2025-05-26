@@ -54,11 +54,11 @@ export class ResultsComponent implements OnInit {
   getScoreDescription(): string {
     if (!this.results) return '';
     const score = this.results.totalScore / this.results.questions.length;
-    if (score >= 90) return 'Outstanding! You\'re a history master!';
-    if (score >= 75) return 'Excellent! Your historical knowledge is impressive!';
-    if (score >= 60) return 'Good job! You know your history well!';
-    if (score >= 40) return 'Not bad! Keep learning about history!';
-    return 'Keep studying! History is fascinating!';
+    if (score >= 90) return "Outstanding! You’re a true historian of the ages!";
+    if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
+    if (score >= 60) return "Well done! You've got a solid grasp of history’s key events!";
+    if (score >= 40) return "Not bad! You’re on your way to becoming a time-traveling expert!";
+    return "Keep digging! Every historian starts with curiosity!";
   }
 
   shareResults() {
@@ -70,11 +70,16 @@ export class ResultsComponent implements OnInit {
   }
 
   getScoreEmoji(): string {
+    // 👍 😕
     if (!this.results) return '';
     const score = this.results.totalScore / this.results.questions.length;
-    if (score === 100) return '🏆';
-    if (score >= 80) return '🌟';
-    if (score >= 50) return '👍';
-    return '😕';
+    if (score == 100) return '🏆';
+    if (score >= 90) return '🌟';  // Star 
+    if (score >= 75) return '✨';  // Sparkles
+    if (score >= 60) return '😊';  // Thumbs up
+    if (score >= 40) return '👍';  // Smiling face
+    if (score >= 20) return '😕';
+    return '📖';  // Book
+
   }
 } 
