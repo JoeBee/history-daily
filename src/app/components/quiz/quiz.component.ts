@@ -14,6 +14,7 @@ import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } fro
 import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
+import { AnalyticsService } from '../../services/analytics.service';
 
 interface Question {
   id: number;
@@ -70,7 +71,8 @@ export class QuizComponent implements OnInit {
   constructor(
     private snackBar: MatSnackBar,
     private router: Router,
-    private shareService: ShareService
+    private shareService: ShareService,
+    private analyticsService: AnalyticsService
   ) {
     // Initialize Firebase
     const app = initializeApp(environment.firebase);
@@ -111,7 +113,8 @@ export class QuizComponent implements OnInit {
       }
     } else {
       await this.loadQuestions();
-      console.log('Questions loaded:', this.questions);
+      // Track quiz start
+      this.analyticsService.trackQuizStart(this.today);
     }
   }
 
@@ -242,6 +245,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
   async submitAnswer(index: number) {
     if (!this.questions[index].user_answer) return;
 
+    const startTime = performance.now();
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
     const answerAiPrompt = `
     Grade the following answer for historical accuracy.
@@ -303,6 +307,27 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         }
       }
       this.saveResults(); // Save results after every question
+
+      // After getting the score and explanation
+      const endTime = performance.now();
+      const timeSpent = Math.round(endTime - startTime);
+
+      // Track question answer
+      this.analyticsService.trackQuestionAnswer(
+        this.today,
+        this.questions[index].id.toString(),
+        this.questions[index].score === 1,
+        timeSpent
+      );
+
+      // If this was the last question, track quiz completion
+      if (this.areAllQuestionsAnswered()) {
+        this.analyticsService.trackQuizComplete(
+          this.today,
+          this.totalScore,
+          this.questions.length
+        );
+      }
     } catch (error) {
       console.error('Error grading answer:', error);
       this.snackBar.open('Error grading answer. Please try again.', 'Close', {
@@ -323,18 +348,20 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
   getScoreDescription(): string {
     const score = this.totalScore / this.questions.length;
-    if (score >= 90) return "Outstanding! You’re a true historian of the ages!";
+    if (score >= 90) return "Outstanding! You're a true historian of the ages!";
     if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
-    if (score >= 60) return "Well done! You've got a solid grasp of history’s key events!";
-    if (score >= 40) return "Not bad! You’re on your way to becoming a time-traveling expert!";
+    if (score >= 60) return "Well done! You've got a solid grasp of history's key events!";
+    if (score >= 40) return "Not bad! You're on your way to becoming a time-traveling expert!";
     return "Keep digging! Every historian starts with curiosity!";
   }
 
   viewResults() {
+    this.analyticsService.trackFeatureInteraction('results', 'view');
     this.router.navigate(['/results']);
   }
 
   shareResults() {
+    this.analyticsService.trackFeatureInteraction('share', 'click');
     const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
