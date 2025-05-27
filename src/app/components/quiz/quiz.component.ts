@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, QueryList, ViewChildren } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, QueryList, ViewChildren, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -53,7 +53,7 @@ interface QuizResults {
   templateUrl: './quiz.component.html',
   styleUrls: ['./quiz.component.scss']
 })
-export class QuizComponent implements OnInit {
+export class QuizComponent implements OnInit, AfterViewInit {
   @ViewChildren('answerInput') answerInputs!: QueryList<ElementRef>;
   questions: Question[] = [];
   // answers: (string | undefined)[];
@@ -102,7 +102,6 @@ export class QuizComponent implements OnInit {
         this.results = parsedResults;
         this.questions = parsedResults.questions;
         this.totalScore = parsedResults.totalScore;
-        console.log('*** 111 totalScore:', this.totalScore);
 
         // Find the last unanswered question
         const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
@@ -110,42 +109,48 @@ export class QuizComponent implements OnInit {
 
         // Only set hasPlayedToday if all questions are answered
         this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+
       }
     } else {
       await this.loadQuestions();
+
       // Track quiz start
       this.analyticsService.trackQuizStart(this.today);
     }
   }
 
-  private loadInProgress() {
-    console.log('*** loading in progress ***');
-    const savedResults = localStorage.getItem(`results_${this.today}`);
-
-    if (savedResults) {
-      const parsedResults = JSON.parse(savedResults) as QuizResults;
-      console.log('*** loading in progress', parsedResults);
-      this.results = parsedResults;
-      this.questions = parsedResults.questions;
-      this.totalScore = parsedResults.totalScore;
-      console.log('*** 222 totalScore:', this.totalScore);
-
-      // Find the last unanswered question to set the current question index
-      const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-      this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
-
-      // Only set hasPlayedToday if all questions are answered
-      this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
-    }
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const focusTarget = document.getElementById('focus-target_' + (this.currentQuestionIndex + 1));
+      if (focusTarget instanceof HTMLElement) {
+        focusTarget.focus();
+      }
+    }, 0);
   }
 
+  // private loadInProgress() {
+  //   const savedResults = localStorage.getItem(`results_${this.today}`);
+
+  //   if (savedResults) {
+  //     const parsedResults = JSON.parse(savedResults) as QuizResults;
+  //     this.results = parsedResults;
+  //     this.questions = parsedResults.questions;
+  //     this.totalScore = parsedResults.totalScore;
+
+  //     // Find the last unanswered question to set the current question index
+  //     const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+  //     this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+
+  //     // Only set hasPlayedToday if all questions are answered
+  //     this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+  //   }
+  // }
+
   private async loadQuestions() {
-    console.log('*** loadQuestions ***');
 
     const docRef = doc(this.db, 'daily_data', this.today);
     const docSnap = await getDoc(docRef);
 
-    console.log('*** docSnap:', docSnap);
     if (docSnap.exists()) {
       console.log('Document exists:', docSnap.data());
       const data = docSnap.data() as QuizResults;
@@ -164,11 +169,15 @@ export class QuizComponent implements OnInit {
           return q;
         });
         this.totalScore = savedData.totalScore;
-        console.log('*** 333 totalScore:', this.totalScore);
 
         // Find the last unanswered question
         const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
         this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+
+
+        // // set focus on the first input
+        // const inputs = this.answerInputs.toArray();
+        // inputs[inputs.length - 1].nativeElement.focus();
       }
     } else {
       // Generate new questions using Gemini AI
@@ -188,6 +197,7 @@ export class QuizComponent implements OnInit {
         });
       }
     });
+
     return Array.from(questionsSet);
   }
 
@@ -282,9 +292,6 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
       const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
       const explanation = explanationMatch ? explanationMatch[1].trim() : '';
 
-      console.log('*** score:', score);
-      console.log('*** explanation:', explanation);
-
       this.questions[index].score = score;
       this.questions[index].explanation = explanation;
       this.totalScore += score;
@@ -294,10 +301,9 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         // Focus on the next input after a short delay to ensure the view is updated
         setTimeout(() => {
           const inputs = this.answerInputs.toArray();
-          // Since questions are displayed in reverse order, we need to focus on the previous input
-          if (inputs[inputs.length - 1 - index - 1]) {
-            inputs[inputs.length - 1 - index - 1].nativeElement.focus();
-          }
+
+          // Focus on the next input after a short delay to ensure the view is updated
+          inputs[inputs.length - 1].nativeElement.focus();
         }, 100);
       } else {
         // Only increment currentQuestionIndex to show results if all questions are answered

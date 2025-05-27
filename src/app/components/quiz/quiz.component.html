@@ -47,7 +47,7 @@
             </mat-card-content>
         </mat-card>
 
-        <mat-card style="padding: 10px;" class="question-card"
+        <mat-card style="padding-top: 10px;" class="question-card"
             *ngFor="let question of questions.slice().reverse(); let i = index"
             [style.display]="(questions.length - 1 - i) <= currentQuestionIndex ? 'block' : 'none'"
             [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndex}">
@@ -59,11 +59,12 @@
                             {{(questions.length - 1 - i) < currentQuestionIndex ? question.user_answer : '' }} </span>
                     </p>
                 </div>
+
+
                 <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex" class="answer-input">
                     <mat-form-field appearance="outline" class="full-width" style="flex-direction: row; width: 250px"
                         density="compact">
-
-                        <input matInput [(ngModel)]="question.user_answer" style="width: 100%"
+                        <input matInput [(ngModel)]="question.user_answer" [id]="'focus-target_' + question.id"
                             (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35"
                             placeholder="Answer (max 35 chars.)"
                             [style.visibility]="(questions.length - 1 - i) < currentQuestionIndex ? 'hidden' : 'visible'"
@@ -75,6 +76,7 @@
                         Submit
                     </button>
                 </div>
+
                 <div *ngIf="(questions.length - 1 - i) < currentQuestionIndex" class="score-display"
                     [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
                     <div class="score-info">

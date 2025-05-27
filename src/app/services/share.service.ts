@@ -54,7 +54,8 @@ export class ShareService {
     }
 
     private generateEmailBody(results: QuizResults): string {
-        let body = `My History Daily Results for ${results.date}\n\n`;
+        const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
+        let body = `My History Daily Results for ${formattedDate}\n\n`;
 
         let totalScore = 0;
         results.questions.forEach((q, index) => {
