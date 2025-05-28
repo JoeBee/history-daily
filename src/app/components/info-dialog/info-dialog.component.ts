@@ -14,7 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
         <li>Answer 5 history questions each day</li>
         <li>Get points based on your accuracy</li>
         <li>Answers are case-insensitive</li>
-        <li>All answers are 3 words or less</li>
+        <li>Max. 35 character answers</li>
         <li>Questions are different each day</li>
         <li>You can only play once per day</li>
         <li>Embark on a new journey through history each day to test your knowledge as a true time traveler</li>

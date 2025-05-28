@@ -214,11 +214,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous 100 days of questions.
-Question should be at a middle school level.
+Question should start at a middle school level and get slightly more 
+  difficult as the questions go on, but not too difficult.
 ${previousQuestionsText}
 Each answer should be very short.
 All questions asked should have an unambiguous short correct answer.
-Answers are limited to 35 characters.
 Question should be listed easiest to most difficult.
 Use this random seed for variety: ${randomSeed}.
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
