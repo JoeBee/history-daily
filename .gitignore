@@ -52,3 +52,5 @@ Thumbs.db
 .firebase/
 firebase-debug.log
 firebase-debug.*.log 
+src/environments/environment.prod.ts
+src/environments/environment.ts

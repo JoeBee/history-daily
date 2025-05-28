@@ -1,3 +1,27 @@
+.answer-input mat-form-field {
+    min-width: 0 !important;
+}
+
+.answer-input .mat-mdc-form-field-wrapper {
+    min-width: 0 !important;
+}
+
+.answer-input .mat-mdc-text-field-wrapper {
+    min-width: 0 !important;
+}
+
+// Make the font smaller on mobile
+@media (max-width: 480px) {
+    .answer-input input {
+        font-size: 12px !important;
+    }
+
+    .answer-input button {
+        font-size: 12px !important;
+        min-width: 60px !important;
+    }
+}
+
 // --------------------------------------------------------------------------
 // *** This first section is for the input field height ***
 

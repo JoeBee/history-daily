@@ -1,6 +1,7 @@
 {
     "hosting": {
         "public": "dist/history-daily/browser",
+        "secure": true,
         "ignore": [
             "firebase.json",
             "**/.*",

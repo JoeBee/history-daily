@@ -213,7 +213,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const randomSeed = Math.floor(Math.random() * 1000000);
     const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
-Do not repeat any of these previous questions:
+Do not repeat any of these previous 100 days of questions.
+Question should be at a middle school level.
 ${previousQuestionsText}
 Each answer should be very short.
 All questions asked should have an unambiguous short correct answer.

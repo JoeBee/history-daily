@@ -60,22 +60,36 @@
                     </p>
                 </div>
 
+                <!-- ------------------------------ -->
 
-                <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex" class="answer-input">
-                    <mat-form-field appearance="outline" class="full-width" style="flex-direction: row; width: 250px"
-                        density="compact">
+
+
+
+                <!-- <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex" 
+                    class="answer-input"
+                    style="display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: nowrap; min-width: 0;"> -->
+
+                <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex"
+                    style="align-items: center; gap: 8px; width: 100%; flex-wrap: nowrap; min-width: 0;">
+
+                    <mat-form-field appearance="outline" style="white-space: nowrap; width: 60%; 
+                        margin-right: 10px;">
+
                         <input matInput [(ngModel)]="question.user_answer" [id]="'focus-target_' + question.id"
-                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35"
-                            placeholder="Answer (max 35 chars.)"
+                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35" placeholder="Answer"
                             [style.visibility]="(questions.length - 1 - i) < currentQuestionIndex ? 'hidden' : 'visible'"
-                            #answerInput
-                            style="width: 100%; font-size: 14px; font-style: italic; line-height: 1; padding: 6px 0;">
+                            #answerInput style="white-space: nowrap; width: 100%;  font-size: 14px; 
+                            font-style: italic; line-height: 1.2; padding: 8px 12px;">
                     </mat-form-field>
-                    <button mat-raised-button color="primary" (click)="submitAnswer(questions.length - 1 - i)"
+
+                    <button mat-raised-button color="primary"
+                        style=" white-space: nowrap; max-width: 40px; height: 40px;"
+                        (click)="submitAnswer(questions.length - 1 - i)"
                         *ngIf="!question.score && (questions.length - 1 - i) === currentQuestionIndex">
                         Submit
                     </button>
                 </div>
+                <!-- -------------------- -->
 
                 <div *ngIf="(questions.length - 1 - i) < currentQuestionIndex" class="score-display"
                     [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
