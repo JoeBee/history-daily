@@ -62,6 +62,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   isOnline = navigator.onLine;
   hasPlayedToday = false;
+  quickPausing = true;
   private genAI: GoogleGenerativeAI;
   private db: any;
   results: QuizResults | null = null;
@@ -84,6 +85,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // Check online status
     window.addEventListener('online', () => this.isOnline = true);
     window.addEventListener('offline', () => this.isOnline = false);
+
   }
 
   async ngOnInit() {
@@ -117,6 +119,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
       // Track quiz start
       this.analyticsService.trackQuizStart(this.today);
     }
+
+
+    this.quickPausing = false;
   }
 
   ngAfterViewInit() {
@@ -127,24 +132,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }
     }, 0);
   }
-
-  // private loadInProgress() {
-  //   const savedResults = localStorage.getItem(`results_${this.today}`);
-
-  //   if (savedResults) {
-  //     const parsedResults = JSON.parse(savedResults) as QuizResults;
-  //     this.results = parsedResults;
-  //     this.questions = parsedResults.questions;
-  //     this.totalScore = parsedResults.totalScore;
-
-  //     // Find the last unanswered question to set the current question index
-  //     const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-  //     this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
-
-  //     // Only set hasPlayedToday if all questions are answered
-  //     this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
-  //   }
-  // }
 
   private async loadQuestions() {
 
@@ -214,12 +201,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous 100 days of questions.
-Question should start at a middle school level and get slightly more 
   difficult as the questions go on, but not too difficult.
 ${previousQuestionsText}
 Each answer should be very short.
 All questions asked should have an unambiguous short correct answer.
-Question should be listed easiest to most difficult.
+
+Questions should be listed easiest to most difficult.
+Questions should start at a middle school level and get slightly more 
+The first question should be at a 6th grade level.
+The second question should be at a 7th grade level.
+The third question should be at a 8th grade level.
+The fourth question should be at an easy 9th grade level.
+The fifth question should be at an easy 10th grade level.
+
 Use this random seed for variety: ${randomSeed}.
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
 `;
@@ -268,7 +262,8 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     Partial credit for spelling errors.
 
     Do not deduct points for the user's answer not being in the exact same format as the correct answer.
-    Do not deduct points for capitalization differences.
+    Do not deduct points for capitalization.
+    Do not deduct points for punctuation.
     Please provide your response in the following format:
     Score: [number between 0-100].
     Explanation: [brief explanation of the grade].

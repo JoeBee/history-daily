@@ -7,20 +7,20 @@
         </mat-card-content>
     </mat-card>
 
-    <ng-container *ngIf="isOnline && !hasPlayedToday">
+    <ng-container *ngIf="isOnline && !hasPlayedToday && !quickPausing">
 
         <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered()">
             <mat-card-content>
 
-                <mat-card-actions style=" display: flex; justify-content: space-between; align-items: center;">
-                    <h2>Quiz Complete!</h2>
-                    <button mat-raised-button color="primary" (click)="shareResults()"
-                        style="padding: 16px; padding-bottom: 24px; padding-top: 24px;">
+                <div class="results-header-row" style="margin-top: 0px;margin-bottom: 5px;
+                margin-left: 12px;">
+                    <h2 class="results-title">Quiz Complete!</h2>
+                    <button mat-raised-button color="primary" (click)="shareResults()" class="share-btn">
                         <mat-icon>share</mat-icon>
                         Share Results
                     </button>
-                </mat-card-actions>
-                <!-- {{totalScore / questions.length}} -->
+                </div>
+
                 <p>Your total score: {{totalScore}}
                     <span *ngIf="totalScore / questions.length === 100">🏆</span>
 
