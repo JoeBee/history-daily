@@ -205,10 +205,8 @@ ${previousQuestionsText}
 Each answer should be very short.
 All questions asked should have an unambiguous short correct answer.
 
-The first question should be at a 5th grade level.
-The second question should be at a 6th grade level.
-The third question should be at a 7th grade level.
-The fourth question should be at  8th grade level.
+The first 3 questions should be at a middle school level.
+The fourth question should be at an 8th grade level.
 The fifth question should be at an easy 9th grade level.
 
 Use this random seed for variety: ${randomSeed}.

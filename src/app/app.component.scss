@@ -24,6 +24,7 @@ button[aria-label="Info"] {
 .content {
     margin-top: 0px;
     padding: 20px;
+    padding-bottom: 80px; // Add space for fixed footer
 }
 
 .history-banner {
@@ -47,10 +48,35 @@ button[aria-label="Info"] {
     }
 }
 
+.footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #f5f5f5;
+    padding: 10px 0;
+    border-top: 1px solid #e0e0e0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666;
+    z-index: 1000;
+
+    .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+
+        p {
+            margin: 3px 0;
+        }
+    }
+}
+
 @media (max-width: 768px) {
     .content {
         margin-top: 56px;
         padding: 10px;
+        padding-bottom: 70px; // Slightly less padding on mobile
     }
 
     .history-banner {
@@ -64,5 +90,10 @@ button[aria-label="Info"] {
         p {
             font-size: 1rem;
         }
+    }
+
+    .footer {
+        padding: 8px 0;
+        font-size: 0.8rem;
     }
 }
