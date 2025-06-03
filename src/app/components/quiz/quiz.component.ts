@@ -201,9 +201,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous 100 days of questions.
-${previousQuestionsText}
+Previous questions: "${previousQuestionsText}"
 Each answer should be very short.
-All questions asked should have an unambiguous short correct answer.
+All questions asked should have an unambiguous correct answer.
 
 The first 3 questions should be at a middle school level.
 The fourth question should be at an 8th grade level.
