@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
@@ -89,39 +89,37 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   async ngOnInit() {
-    if (!this.isOnline) {
-      this.showOfflineMessage();
-      return;
-    }
-
-    const hasPlayed = localStorage.getItem(`played_${this.today}`);
-    const savedResults = localStorage.getItem(`results_${this.today}`);
-
-    if (hasPlayed && savedResults) {
-      const parsedResults = JSON.parse(savedResults) as QuizResults;
-
-      if (parsedResults) {
-        this.results = parsedResults;
-        this.questions = parsedResults.questions;
-        this.totalScore = parsedResults.totalScore;
-
-        // Find the last unanswered question
-        const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-        this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
-
-        // Only set hasPlayedToday if all questions are answered
-        this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
-
+    try {
+      if (!this.isOnline) {
+        this.showOfflineMessage();
+        return;
       }
-    } else {
-      await this.loadQuestions();
 
-      // Track quiz start
-      this.analyticsService.trackQuizStart(this.today);
+      const hasPlayed = localStorage.getItem(`played_${this.today}`);
+      const savedResults = localStorage.getItem(`results_${this.today}`);
+
+      if (hasPlayed && savedResults) {
+        const parsedResults = JSON.parse(savedResults) as QuizResults;
+
+        if (parsedResults) {
+          this.results = parsedResults;
+          this.questions = parsedResults.questions;
+          this.totalScore = parsedResults.totalScore;
+
+          const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+          this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+          this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+        }
+      } else {
+        await this.loadQuestions();
+        this.analyticsService.trackQuizStart(this.today);
+      }
+
+      this.quickPausing = false;
+    } catch (error) {
+      await this.logErrorToFirebase(error, 'ngOnInit', { today: this.today });
+      this.snackBar.open('Error initializing quiz. Please refresh the page.', 'Close', { duration: 5000 });
     }
-
-
-    this.quickPausing = false;
   }
 
   ngAfterViewInit() {
@@ -134,42 +132,36 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   private async loadQuestions() {
+    try {
+      const docRef = doc(this.db, 'daily_data', this.today);
+      const docSnap = await getDoc(docRef);
 
-    const docRef = doc(this.db, 'daily_data', this.today);
-    const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        console.log('Document exists:', docSnap.data());
+        const data = docSnap.data() as QuizResults;
+        this.questions = data.questions;
 
-    if (docSnap.exists()) {
-      console.log('Document exists:', docSnap.data());
-      const data = docSnap.data() as QuizResults;
-      this.questions = data.questions;
+        const savedResults = localStorage.getItem(`results_${this.today}`);
+        if (savedResults) {
+          const savedData = JSON.parse(savedResults);
+          this.questions = this.questions.map(q => {
+            const savedQuestion = savedData.questions.find((sq: Question) => sq.id === q.id);
+            if (savedQuestion) {
+              return { ...q, user_answer: savedQuestion.user_answer, score: savedQuestion.score, explanation: savedQuestion.explanation };
+            }
+            return q;
+          });
+          this.totalScore = savedData.totalScore;
 
-      // Check if user has any saved progress
-      const savedResults = localStorage.getItem(`results_${this.today}`);
-      if (savedResults) {
-        const savedData = JSON.parse(savedResults);
-        // Merge saved answers with questions
-        this.questions = this.questions.map(q => {
-          const savedQuestion = savedData.questions.find((sq: Question) => sq.id === q.id);
-          if (savedQuestion) {
-            return { ...q, user_answer: savedQuestion.user_answer, score: savedQuestion.score, explanation: savedQuestion.explanation };
-          }
-          return q;
-        });
-        this.totalScore = savedData.totalScore;
-
-        // Find the last unanswered question
-        const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-        this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
-
-
-        // // set focus on the first input
-        // const inputs = this.answerInputs.toArray();
-        // inputs[inputs.length - 1].nativeElement.focus();
+          const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
+          this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+        }
+      } else {
+        await this.generateQuestions();
       }
-    } else {
-      // Generate new questions using Gemini AI
-      console.log('Generating new questions...');
-      await this.generateQuestions();
+    } catch (error) {
+      await this.logErrorToFirebase(error, 'loadQuestions', { today: this.today });
+      throw error; // Re-throw to be caught by ngOnInit
     }
   }
 
@@ -188,20 +180,49 @@ export class QuizComponent implements OnInit, AfterViewInit {
     return Array.from(questionsSet);
   }
 
+  private async logErrorToFirebase(error: any, context: string, additionalInfo: any = {}) {
+    try {
+      const errorLog = {
+        timestamp: new Date().toISOString(),
+        context,
+        error: error instanceof Error ? {
+          message: error.message,
+          stack: error.stack,
+          name: error.name
+        } : error,
+        environment: environment.production ? 'production' : 'development',
+        userAgent: navigator.userAgent,
+        ...additionalInfo
+      };
+
+      // Add to error_logs collection
+      await addDoc(collection(this.db, 'error_logs'), errorLog);
+    } catch (logError) {
+      // If logging fails, at least log to console
+      console.error('Failed to log error to Firebase:', logError);
+    }
+  }
+
   private async generateQuestions() {
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
-    // Get all previous questions
-    const previousQuestions = await this.getAllPreviousQuestions();
-    const previousQuestionsText = previousQuestions.length > 0
-      ? previousQuestions.map(q => `- ${q}`).join('\n')
-      : 'None';
+    try {
+      const previousQuestions = await this.getAllPreviousQuestions();
+      const previousQuestionsText = previousQuestions.length > 0
+        ? previousQuestions.map(q => `- ${q}`).join('\n')
+        : 'None';
 
-    const randomSeed = Math.floor(Math.random() * 1000000);
-    const questionGenerationAiPrompt = `
+      const randomSeed = Math.floor(Math.random() * 1000000);
+      const questionGenerationAiPrompt = `
 Generate 5 historical questions with their correct answers.
 Do not repeat any of these previous 100 days of questions.
-Previous questions: "${previousQuestionsText}"
+Previous questions: "${previousQuestionsText}".
+**Crucially, ensure the correct answer is NOT a direct word or phrase found within the question itself. 
+  The answer should be a distinct, related piece of information that requires inferring or knowing more 
+  than just the words in the question. Avoid answers that are merely a component or direct repetition 
+  of the question's phrasing.**
+The answer should be a distinct piece of information not directly contained in the question's phrasing.
+
 Each answer should be very short.
 All questions asked should have an unambiguous correct answer.
 
@@ -213,28 +234,33 @@ Use this random seed for variety: ${randomSeed}.
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
 `;
 
-    try {
-      const result = await model.generateContent({
-        contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
-        generationConfig: { temperature: 2.0 }
-      });
-      const response = await result.response;
-      const responseText = response.text();
-      const cleaned = responseText.replace(/```json|```/g, '').trim();
-      const data = JSON.parse(cleaned);
-      this.questions = data.questions;
+      try {
+        const result = await model.generateContent({
+          contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
+          generationConfig: { temperature: 2.0 }
+        });
+        const response = await result.response;
+        const responseText = response.text();
+        const cleaned = responseText.replace(/```json|```/g, '').trim();
+        const data = JSON.parse(cleaned);
+        this.questions = data.questions;
 
-      // Save to Firebase
-      // const today = new Date().toISOString().split('T')[0];
-      await setDoc(doc(this.db, 'daily_data', this.today), {
-        date: this.today,
-        questions: this.questions
-      });
+        await setDoc(doc(this.db, 'daily_data', this.today), {
+          date: this.today,
+          questions: this.questions
+        });
+      } catch (geminiError) {
+        // Special handling for Gemini AI errors
+        await this.logErrorToFirebase(geminiError, 'generateQuestions_gemini', {
+          prompt: questionGenerationAiPrompt,
+          randomSeed,
+          previousQuestionsCount: previousQuestions.length
+        });
+        throw geminiError; // Re-throw to be caught by outer try-catch
+      }
     } catch (error) {
-      console.error('Error generating questions:', error);
-      this.snackBar.open('Error generating questions. Please try again.', 'Close', {
-        duration: 5000
-      });
+      await this.logErrorToFirebase(error, 'generateQuestions', { today: this.today });
+      this.snackBar.open('Error generating questions. Please try again.', 'Close', { duration: 5000 });
     }
   }
 
@@ -247,7 +273,9 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
 
     const startTime = performance.now();
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const answerAiPrompt = `
+
+    try {
+      const answerAiPrompt = `
     Grade the following answer for historical accuracy.
     Partial credit is allowed if the answer is close to the correct answer.
 
@@ -269,72 +297,76 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     - Correct Answer: "${this.questions[index].correct_answer}" 
     - User Answer: "${this.questions[index].user_answer}"`;
 
-    try {
-      const result = await model.generateContent({
-        contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
-        generationConfig: { temperature: 0.0 } // We want the answer to be deterministic
-      });
+      try {
+        const result = await model.generateContent({
+          contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
+          generationConfig: { temperature: 0.0 }
+        });
 
-      const response = await result.response;
-      const responseText = response.text();
-      const scoreMatch = responseText.match(/Score:\s*(\d+)/);
-      const explanationMatch = responseText.match(/Explanation:\s*([\s\S]*?)(?=\n\n|$)/);
+        const response = await result.response;
+        const responseText = response.text();
+        const scoreMatch = responseText.match(/Score:\s*(\d+)/);
+        const explanationMatch = responseText.match(/Explanation:\s*([\s\S]*?)(?=\n\n|$)/);
 
-      const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
-      const explanation = explanationMatch ? explanationMatch[1].trim() : '';
+        const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
+        const explanation = explanationMatch ? explanationMatch[1].trim() : '';
 
-      this.questions[index].score = score;
-      this.questions[index].explanation = explanation;
-      this.totalScore += score;
+        this.questions[index].score = score;
+        this.questions[index].explanation = explanation;
+        this.totalScore += score;
 
-      if (index < this.questions.length - 1) {
-        this.currentQuestionIndex++;
-        // Focus on the next input after a short delay to ensure the view is updated
-        setTimeout(() => {
-          const inputs = this.answerInputs.toArray();
-
-          // Focus on the next input after a short delay to ensure the view is updated
-          inputs[inputs.length - 1].nativeElement.focus();
-        }, 100);
-      } else {
-        // Only increment currentQuestionIndex to show results if all questions are answered
-        if (this.areAllQuestionsAnswered()) {
+        if (index < this.questions.length - 1) {
           this.currentQuestionIndex++;
-          this.saveResults();
+          setTimeout(() => {
+            const inputs = this.answerInputs.toArray();
+            inputs[inputs.length - 1].nativeElement.focus();
+          }, 100);
+        } else {
+          if (this.areAllQuestionsAnswered()) {
+            this.currentQuestionIndex++;
+            this.saveResults();
+          }
         }
-      }
-      this.saveResults(); // Save results after every question
+        this.saveResults();
 
-      // After getting the score and explanation
-      const endTime = performance.now();
-      const timeSpent = Math.round(endTime - startTime);
+        const endTime = performance.now();
+        const timeSpent = Math.round(endTime - startTime);
 
-      // Track question answer
-      this.analyticsService.trackQuestionAnswer(
-        this.today,
-        this.questions[index].id.toString(),
-        this.questions[index].score === 1,
-        timeSpent
-      );
-
-      // If this was the last question, track quiz completion
-      if (this.areAllQuestionsAnswered()) {
-        this.analyticsService.trackQuizComplete(
+        this.analyticsService.trackQuestionAnswer(
           this.today,
-          this.totalScore,
-          this.questions.length
+          this.questions[index].id.toString(),
+          this.questions[index].score === 1,
+          timeSpent
         );
+
+        if (this.areAllQuestionsAnswered()) {
+          this.analyticsService.trackQuizComplete(
+            this.today,
+            this.totalScore,
+            this.questions.length
+          );
+        }
+      } catch (geminiError) {
+        // Special handling for Gemini AI errors
+        await this.logErrorToFirebase(geminiError, 'submitAnswer_gemini', {
+          questionIndex: index,
+          question: this.questions[index].question,
+          userAnswer: this.questions[index].user_answer,
+          prompt: answerAiPrompt
+        });
+        throw geminiError; // Re-throw to be caught by outer try-catch
       }
     } catch (error) {
-      console.error('Error grading answer:', error);
-      this.snackBar.open('Error grading answer. Please try again.', 'Close', {
-        duration: 5000
+      await this.logErrorToFirebase(error, 'submitAnswer', {
+        questionIndex: index,
+        question: this.questions[index].question,
+        userAnswer: this.questions[index].user_answer
       });
+      this.snackBar.open('Error grading answer. Please try again.', 'Close', { duration: 5000 });
     }
   }
 
   private saveResults() {
-    // const today = new Date().toISOString().split('T')[0];
     localStorage.setItem(`played_${this.today}`, 'true');
     localStorage.setItem(`results_${this.today}`, JSON.stringify({
       date: this.today,
@@ -371,6 +403,21 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     this.snackBar.open('You are offline. Please check your internet connection.', 'Close', {
       duration: 5000
     });
+  }
+
+  async cleanupOldLogs() {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const logsRef = collection(this.db, 'error_logs');
+    const q = query(logsRef, where('timestamp', '<', thirtyDaysAgo.toISOString()));
+    const snapshot = await getDocs(q);
+
+    const batch = writeBatch(this.db);
+    snapshot.docs.forEach(doc => {
+      batch.delete(doc.ref);
+    });
+    await batch.commit();
   }
 
 } 
