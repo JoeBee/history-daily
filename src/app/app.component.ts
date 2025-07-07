@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatDialog } from '@angular/material/dialog';
+import { MatRadioModule } from '@angular/material/radio';
 import { ThemeService } from './services/theme.service';
 import { InfoDialogComponent } from './components/info-dialog/info-dialog.component';
 
@@ -18,7 +19,8 @@ import { InfoDialogComponent } from './components/info-dialog/info-dialog.compon
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    MatSidenavModule
+    MatSidenavModule,
+    MatRadioModule
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']

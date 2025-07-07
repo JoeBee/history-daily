@@ -15,6 +15,11 @@ import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { AnalyticsService } from '../../services/analytics.service';
+import { promptGenerator as promptGeneratorHistory, promptAnswer as promptAnswerHistory } from '../../prompts/history-prompts';
+import { promptGenerator as promptGeneratorCitizenship, promptAnswer as promptAnswerCitizenship } from '../../prompts/citizenship-prompts';
+
+
+
 
 interface Question {
   id: number;
@@ -31,11 +36,6 @@ interface QuizResults {
   totalScore: number;
 }
 
-// interface QuizResults2 {
-//   date: string;
-//   questions: Question[];
-//   totalScore: number;
-// }
 
 @Component({
   selector: 'app-quiz',
@@ -56,12 +56,12 @@ interface QuizResults {
 export class QuizComponent implements OnInit, AfterViewInit {
   @ViewChildren('answerInput') answerInputs!: QueryList<ElementRef>;
   questions: Question[] = [];
-  // answers: (string | undefined)[];
-  currentQuestionIndex = 0;
+
+  currentQuestionIndexHistory = 0;
   totalScore = 0;
 
   isOnline = navigator.onLine;
-  hasPlayedToday = false;
+  hasPlayedTodayHistory = false;
   quickPausing = true;
   private genAI: GoogleGenerativeAI;
   private db: any;
@@ -95,20 +95,20 @@ export class QuizComponent implements OnInit, AfterViewInit {
         return;
       }
 
-      const hasPlayed = localStorage.getItem(`played_${this.today}`);
-      const savedResults = localStorage.getItem(`results_${this.today}`);
+      const hasPlayedHistory = localStorage.getItem(`played_${this.today}`);
+      const savedResultsHistory = localStorage.getItem(`results_${this.today}`);
 
-      if (hasPlayed && savedResults) {
-        const parsedResults = JSON.parse(savedResults) as QuizResults;
+      if (hasPlayedHistory && savedResultsHistory) {
+        const parsedResultsHistory = JSON.parse(savedResultsHistory) as QuizResults;
 
-        if (parsedResults) {
-          this.results = parsedResults;
-          this.questions = parsedResults.questions;
-          this.totalScore = parsedResults.totalScore;
+        if (parsedResultsHistory) {
+          this.results = parsedResultsHistory;
+          this.questions = parsedResultsHistory.questions;
+          this.totalScore = parsedResultsHistory.totalScore;
 
-          const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-          this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
-          this.hasPlayedToday = this.currentQuestionIndex === this.questions.length;
+          const lastAnsweredIndexHistory = this.questions.findIndex(q => !q.user_answer);
+          this.currentQuestionIndexHistory = lastAnsweredIndexHistory === -1 ? this.questions.length : lastAnsweredIndexHistory;
+          this.hasPlayedTodayHistory = this.currentQuestionIndexHistory === this.questions.length;
         }
       } else {
         await this.loadQuestions();
@@ -124,7 +124,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     setTimeout(() => {
-      const focusTarget = document.getElementById('focus-target_' + (this.currentQuestionIndex + 1));
+      const focusTarget = document.getElementById(
+        'focus-target_' + (this.currentQuestionIndexHistory + 1));
       if (focusTarget instanceof HTMLElement) {
         focusTarget.focus();
       }
@@ -154,10 +155,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
           this.totalScore = savedData.totalScore;
 
           const lastAnsweredIndex = this.questions.findIndex(q => !q.user_answer);
-          this.currentQuestionIndex = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
+          this.currentQuestionIndexHistory = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
         }
       } else {
-        await this.generateQuestions();
+        await this.generateQuestionsHistory();
       }
     } catch (error) {
       await this.logErrorToFirebase(error, 'loadQuestions', { today: this.today });
@@ -165,7 +166,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private async getAllPreviousQuestions(): Promise<string[]> {
+  private async getAllPreviousQuestionsHistory(): Promise<string[]> {
     const questionsSet = new Set<string>();
     const querySnapshot = await getDocs(collection(this.db, 'daily_data'));
     querySnapshot.forEach((doc) => {
@@ -177,7 +178,16 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }
     });
 
-    return Array.from(questionsSet);
+
+    // *** Set number of questions back here ***
+    // Convert Set to Array and get the last 100 questions (20 days of questions)
+    // Set number of days/questions back here 
+    // 100 questions is 20 days
+    // 250 questions is 50 days
+    const allQuestions = Array.from(questionsSet);
+    const previousQuestions = allQuestions.slice(-500);
+
+    return previousQuestions;
   }
 
   private async logErrorToFirebase(error: any, context: string, additionalInfo: any = {}) {
@@ -203,36 +213,23 @@ export class QuizComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private async generateQuestions() {
+  private async generateQuestionsHistory() {
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     try {
-      const previousQuestions = await this.getAllPreviousQuestions();
+      const previousQuestions = await this.getAllPreviousQuestionsHistory();
       const previousQuestionsText = previousQuestions.length > 0
         ? previousQuestions.map(q => `- ${q}`).join('\n')
         : 'None';
 
+      // console.log('*** previousQuestions - 20 DAYS', previousQuestions);
+
+      // 'randomSeed' not used as of 7-6-2025
       const randomSeed = Math.floor(Math.random() * 1000000);
-      const questionGenerationAiPrompt = `
-Generate 5 historical questions with their correct answers.
-Do not repeat any of these previous 100 days of questions.
-Previous questions: "${previousQuestionsText}".
-**Crucially, ensure the correct answer is NOT a direct word or phrase found within the question itself. 
-  The answer should be a distinct, related piece of information that requires inferring or knowing more 
-  than just the words in the question. Avoid answers that are merely a component or direct repetition 
-  of the question's phrasing.**
-The answer should be a distinct piece of information not directly contained in the question's phrasing.
-
-Each answer should be very short.
-All questions asked should have an unambiguous correct answer.
-
-The first 3 questions should be at a middle school level.
-The fourth question should be at an 8th grade level.
-The fifth question should be at an easy 9th grade level.
-
-Use this random seed for variety: ${randomSeed}.
-Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
-`;
+      const questionGenerationAiPrompt =
+        await promptGeneratorHistory(
+          previousQuestionsText,
+          randomSeed);
 
       try {
         const result = await model.generateContent({
@@ -251,11 +248,13 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         });
       } catch (geminiError) {
         // Special handling for Gemini AI errors
-        await this.logErrorToFirebase(geminiError, 'generateQuestions_gemini', {
-          prompt: questionGenerationAiPrompt,
-          randomSeed,
-          previousQuestionsCount: previousQuestions.length
-        });
+        await this.logErrorToFirebase(geminiError,
+          'generateQuestions_gemini',
+          {
+            prompt: questionGenerationAiPrompt,
+            randomSeed,
+            previousQuestionsCount: previousQuestions.length
+          });
         throw geminiError; // Re-throw to be caught by outer try-catch
       }
     } catch (error) {
@@ -264,43 +263,25 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
     }
   }
 
-  areAllQuestionsAnswered(): boolean {
-    return this.questions.every(q => q.user_answer !== undefined && q.user_answer.trim() !== '');
+  areAllQuestionsAnswered(questions: Question[]): boolean {
+    return questions.every(q =>
+      q.user_answer !== undefined && q.user_answer.trim() !== '');
   }
 
-  async submitAnswer(index: number) {
+  async submitAnswerHistory(index: number) {
     if (!this.questions[index].user_answer) return;
 
     const startTime = performance.now();
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     try {
-      const answerAiPrompt = `
-    Grade the following answer for historical accuracy.
-    Partial credit is allowed if the answer is close to the correct answer.
 
-    For dates, decuct 1 point for every year off, maximum deduction of 100 points for this question.
-    For names, if the core identifier is present, partial credit is allowed.
-
-    Partial credit for spelling errors.
-
-    Do not deduct points for the user's answer not being in the exact same format as the correct answer.
-    Do not deduct points for capitalization.
-    Do not deduct points for punctuation.
-    Please provide your response in the following format:
-    Score: [number between 0-100].
-    Explanation: [brief explanation of the grade].
-
-    'Explanation' should explain the grade in a way that is easy to understand and provide the correct answer.
-
-    - Question: "${this.questions[index].question}" 
-    - Correct Answer: "${this.questions[index].correct_answer}" 
-    - User Answer: "${this.questions[index].user_answer}"`;
+      const answerAiPrompt = promptAnswerHistory(this.questions[index]);
 
       try {
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
-          generationConfig: { temperature: 0.0 }
+          generationConfig: { temperature: 0.1 }
         });
 
         const response = await result.response;
@@ -316,14 +297,14 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         this.totalScore += score;
 
         if (index < this.questions.length - 1) {
-          this.currentQuestionIndex++;
+          this.currentQuestionIndexHistory++;
           setTimeout(() => {
             const inputs = this.answerInputs.toArray();
             inputs[inputs.length - 1].nativeElement.focus();
           }, 100);
         } else {
-          if (this.areAllQuestionsAnswered()) {
-            this.currentQuestionIndex++;
+          if (this.areAllQuestionsAnswered(this.questions)) {
+            this.currentQuestionIndexHistory++;
             this.saveResults();
           }
         }
@@ -339,7 +320,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
           timeSpent
         );
 
-        if (this.areAllQuestionsAnswered()) {
+        if (this.areAllQuestionsAnswered(this.questions)) {
           this.analyticsService.trackQuizComplete(
             this.today,
             this.totalScore,
@@ -348,7 +329,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         }
       } catch (geminiError) {
         // Special handling for Gemini AI errors
-        await this.logErrorToFirebase(geminiError, 'submitAnswer_gemini', {
+        await this.logErrorToFirebase(geminiError, 'submitAnswerHistory_gemini', {
           questionIndex: index,
           question: this.questions[index].question,
           userAnswer: this.questions[index].user_answer,
@@ -357,7 +338,7 @@ Format as JSON: {questions: [{id: number, question: string, correct_answer: stri
         throw geminiError; // Re-throw to be caught by outer try-catch
       }
     } catch (error) {
-      await this.logErrorToFirebase(error, 'submitAnswer', {
+      await this.logErrorToFirebase(error, 'submitAnswerHistory', {
         questionIndex: index,
         question: this.questions[index].question,
         userAnswer: this.questions[index].user_answer

@@ -15,6 +15,18 @@
     flex: 1 1 auto;
 }
 
+.quiz-selection-radio-group {
+    margin: 0 1em;
+
+    ::ng-deep .mdc-label {
+        color: white;
+    }
+
+    .mat-radio-button+.mat-radio-button {
+        margin-left: 1em;
+    }
+}
+
 // Add styles for larger info button
 button[aria-label="Info"] {
     transform: scale(1.5);
