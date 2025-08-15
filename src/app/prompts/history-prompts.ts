@@ -7,6 +7,7 @@ interface Question {
     explanation?: string;
 }
 
+// DAILY QUESTIONS PROMPT
 export async function promptGenerator(
     previousQuestionsText: string,
     randomSeed: number): Promise<string> {
@@ -15,20 +16,39 @@ export async function promptGenerator(
 
     // previousQuestionsText set here: getAllPreviousQuestionsHistory()
 
-    return `
+    // Get today's date in the format of "August 15, 2025" Easter Time Zone
+    const today = new Date();
+    const month = today.toLocaleString('default', { month: 'long' });
+    const day = today.getDate();
+    // const year = today.getFullYear();
+    // const todayDate = `${month} ${day}, ${year}`;
+    const todayDate = `${month} ${day}`;
+
+
+    const dailyQuestionsPrompt = `
 Generate 5 historical questions with their correct answers.
 **Crucially, ensure the correct answer is not a direct word or phrase found within the question itself. 
+- All questions must relate to this date in history, ${todayDate}.
+- All questions must relate specifically to the date, ${todayDate}, and not to any other date.
+- All questions must relate specifically to events that occurred on the date, ${todayDate}, and not to any other date.
+- Do not ask questions that require the player to calculate a different date (e.g., "What happened 3 days before this date?").
+
+- All questions must be easy to understand and answer.
+- All answers must be easy to get.
 - Avoid answers that are merely a component or direct repetition of the question's phrasing.**
 - Each answer should be very short.
 - All questions asked should have an unambiguous correct answer.
 
-- The first 3 questions should be at a middle school level.
-- The fourth question should be at an 8th grade level.
-- The fifth question should be at an easy 9th grade level.
-- Do not repeat any of these questions: "${previousQuestionsText}".
-
 Format as JSON: {questions: [{id: number, question: string, correct_answer: string}]}
 `;
+
+    console.log('dailyQuestionsPrompt:', dailyQuestionsPrompt);
+    return dailyQuestionsPrompt;
+
+    // - Do not repeat any of these questions: "${previousQuestionsText}".
+    // - The first 3 questions should be at a middle school level.
+    //     - The fourth question should be at an 8th grade level.
+    //     - The fifth question should be at an easy 9th grade level.
 }
 
 export function promptAnswer(question: Question): string {

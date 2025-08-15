@@ -213,6 +213,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     }
   }
 
+
+  // DAILY QUESTIONS PROMPT
   private async generateQuestionsHistory() {
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
@@ -234,7 +236,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       try {
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
-          generationConfig: { temperature: 2.0 }
+          generationConfig: { temperature: 1.4 } // 0 = most predictable, 1 = most random
         });
         const response = await result.response;
         const responseText = response.text();
@@ -279,9 +281,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
       const answerAiPrompt = promptAnswerHistory(this.questions[index]);
 
       try {
+
+        // PROMPT ANSWER GRADING
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: answerAiPrompt }] }],
-          generationConfig: { temperature: 0.1 }
+          generationConfig: { temperature: 0.0 } // 0 = most predictable, 1 = most random
         });
 
         const response = await result.response;
