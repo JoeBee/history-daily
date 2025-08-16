@@ -47,7 +47,7 @@
             </mat-card-content>
         </mat-card>
 
-        <mat-card style="padding-top: 10px;" class="question-card"
+        <mat-card style="padding-top: 10px;  margin-top: 28px;" class="question-card"
             *ngFor="let question of questions.slice().reverse(); let i = index"
             [style.display]="(questions.length - 1 - i) <= currentQuestionIndexHistory ? 'block' : 'none'"
             [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndexHistory}">

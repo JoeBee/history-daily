@@ -27,7 +27,7 @@ import { InfoDialogComponent } from './components/info-dialog/info-dialog.compon
 })
 export class AppComponent implements OnInit {
   isDarkTheme = false;
-
+  TodayDateString = '';
   constructor(
     private themeService: ThemeService,
     private dialog: MatDialog
@@ -37,6 +37,16 @@ export class AppComponent implements OnInit {
     this.isDarkTheme = false;
     // TODO this.isDarkTheme = this.themeService.getIsDarkTheme();
     this.themeService.setTheme(this.isDarkTheme);
+
+
+    const today = new Date();
+    const estDate = new Date(today.toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const month = estDate.toLocaleString('default', { month: 'long' });
+    const day = estDate.getDate();
+    // const year = estDate.getFullYear();
+    // const todayDate = `${month} ${day}, ${year}`;
+    const todayDate = `${month} ${day}`;
+    this.TodayDateString = `Today in history: ${todayDate}`;
   }
 
   // TODO: Add theme toggle

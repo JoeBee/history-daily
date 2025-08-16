@@ -1,13 +1,13 @@
 export const environment = {
     production: false,
     firebase: {
-        apiKey: "API_KEY",
+        apiKey: "AIzaSyARCBXlKJVcxKiDGCVEqy4HiJWJbmZMWx0",
         authDomain: "history-daily.firebaseapp.com",
         projectId: "history-daily",
         storageBucket: "history-daily.firebasestorage.app",
         messagingSenderId: "80345856175",
-        appId: "APP_ID",
-        measurementId: "MEASUREMENT_ID"
+        appId: "1:80345856175:web:9d4e9aa68104fbc9623c5a",
+        measurementId: "G-TXRHMEW26P"
     },
-    geminiApiKey: "GEMINI_API_KEY"
+    geminiApiKey: "AIzaSyApNs8hfB0PwnwyZ3Nh1DGUiH566BPaBfs"
 }; 

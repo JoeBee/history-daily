@@ -4,11 +4,26 @@
     left: 0;
     right: 0;
     z-index: 1000;
+    min-height: 80px; // Make toolbar taller for two lines
+    height: auto;
+    padding: 8px 0;
 }
 
 .toolbar-title {
     font-size: 1.2rem;
     font-family: 'Book Antiqua', serif;
+    text-align: center;
+    line-height: 1.2;
+
+    .title-line-1 {
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .title-line-2 {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
 }
 
 .toolbar-spacer {
@@ -85,8 +100,23 @@ button[aria-label="Info"] {
 }
 
 @media (max-width: 768px) {
+    .toolbar {
+        min-height: 70px; // Slightly smaller on mobile but still tall enough
+        padding: 6px 0;
+    }
+
+    .toolbar-title {
+        .title-line-1 {
+            font-size: 1rem;
+        }
+
+        .title-line-2 {
+            font-size: 0.9rem;
+        }
+    }
+
     .content {
-        margin-top: 56px;
+        margin-top: 70px; // Adjust for taller toolbar
         padding: 10px;
         padding-bottom: 70px; // Slightly less padding on mobile
     }

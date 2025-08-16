@@ -17,11 +17,15 @@ export async function promptGenerator(
     // previousQuestionsText set here: getAllPreviousQuestionsHistory()
 
     // Get today's date in the format of "August 15, 2025" Easter Time Zone
-    const today = new Date();
-    const month = today.toLocaleString('default', { month: 'long' });
-    const day = today.getDate();
+    // const today = new Date();
+    // const month = today.toLocaleString('default', { month: 'long' });
+    // const day = today.getDate();
     // const year = today.getFullYear();
     // const todayDate = `${month} ${day}, ${year}`;
+    const today = new Date();
+    const estDate = new Date(today.toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const month = estDate.toLocaleString('default', { month: 'long' });
+    const day = estDate.getDate();
     const todayDate = `${month} ${day}`;
 
 

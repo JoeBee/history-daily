@@ -3,12 +3,11 @@ background-image: url('./assets/HistoryDailyBanner.png');
 background-size: cover; background-position: center; background-repeat: no-repeat;" -->
 
 <mat-toolbar color="primary" class="toolbar">
-    <!-- <mat-radio-group class="quiz-selection-radio-group" name="quiz-selection">
-        <mat-radio-button value="daily" checked>Daily History Quiz</mat-radio-button>
-        <mat-radio-button value="citizenship">US Citenship Quiz</mat-radio-button>
-    </mat-radio-group> -->
     <span class="toolbar-spacer"></span>
-    <span class="toolbar-title">History Trivia Unearthed Daily</span>
+    <div class="toolbar-title">
+        <div class="title-line-1">History Trivia Unearthed Daily</div>
+        <div class="title-line-2">{{TodayDateString}}</div>
+    </div>
     <span class="toolbar-spacer"></span>
     <button mat-icon-button (click)="openInfo()" aria-label="Info">
         <mat-icon>info</mat-icon>
@@ -22,7 +21,7 @@ background-size: cover; background-position: center; background-repeat: no-repea
     </button> -->
 </mat-toolbar>
 
-<main class="content" style="margin-top: 40px;">
+<main class="content" style="margin-top: 68px;">
     <router-outlet></router-outlet>
 </main>
 
