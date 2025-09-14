@@ -15,8 +15,10 @@ import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { AnalyticsService } from '../../services/analytics.service';
-import { promptGenerator as promptGeneratorHistory, promptAnswer as promptAnswerHistory } from '../../prompts/history-prompts';
-import { promptGenerator as promptGeneratorCitizenship, promptAnswer as promptAnswerCitizenship } from '../../prompts/citizenship-prompts';
+// import { promptQuestionsGenerator_ThisDayInHistory as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
+import { promptQuestionsGenerator_Categories as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
+import { potentialCategories, TriviaCategory } from '@app/prompts/categories';
+// import { promptGenerator as promptGeneratorCitizenship, promptAnswer as promptAnswerCitizenship } from '../../prompts/citizenship-prompts';
 
 
 
@@ -68,6 +70,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
   results: QuizResults | null = null;
 
   today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
+  todaysCategory: TriviaCategory | null = null;
 
   constructor(
     private snackBar: MatSnackBar,
@@ -165,30 +168,31 @@ export class QuizComponent implements OnInit, AfterViewInit {
       throw error; // Re-throw to be caught by ngOnInit
     }
   }
-
-  private async getAllPreviousQuestionsHistory(): Promise<string[]> {
-    const questionsSet = new Set<string>();
-    const querySnapshot = await getDocs(collection(this.db, 'daily_data'));
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      if (data['questions'] && Array.isArray(data['questions'])) {
-        data['questions'].forEach((q: any) => {
-          if (q.question) questionsSet.add(q.question);
-        });
-      }
-    });
-
-
-    // *** Set number of questions back here ***
-    // Convert Set to Array and get the last 100 questions (20 days of questions)
-    // Set number of days/questions back here 
-    // 100 questions is 20 days
-    // 250 questions is 50 days
-    const allQuestions = Array.from(questionsSet);
-    const previousQuestions = allQuestions.slice(-500);
-
-    return previousQuestions;
-  }
+  /*
+    private async getAllPreviousQuestionsHistory(): Promise<string[]> {
+      const questionsSet = new Set<string>();
+      const querySnapshot = await getDocs(collection(this.db, 'daily_data'));
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data['questions'] && Array.isArray(data['questions'])) {
+          data['questions'].forEach((q: any) => {
+            if (q.question) questionsSet.add(q.question);
+          });
+        }
+      });
+  
+  
+      // *** Set number of questions back here ***
+      // Convert Set to Array and get the last 100 questions (20 days of questions)
+      // Set number of days/questions back here 
+      // 100 questions is 20 days
+      // 250 questions is 50 days
+      const allQuestions = Array.from(questionsSet);
+      const previousQuestions = allQuestions.slice(-500);
+  
+      return previousQuestions;
+    }
+    */
 
   private async logErrorToFirebase(error: any, context: string, additionalInfo: any = {}) {
     try {
@@ -219,25 +223,56 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     try {
+
+      /* --- Removed for 'categories'
       const previousQuestions = await this.getAllPreviousQuestionsHistory();
       const previousQuestionsText = previousQuestions.length > 0
         ? previousQuestions.map(q => `- ${q}`).join('\n')
         : 'None';
-
+      */
       // console.log('*** previousQuestions - 20 DAYS', previousQuestions);
 
       // 'randomSeed' not used as of 7-6-2025
       const randomSeed = Math.floor(Math.random() * 1000000);
+
+      // Days since 1-1-25 to determine category
+      const allCategories = potentialCategories;
+
+      const startDate: Date = new Date('2025-01-01T00:00:00');
+      const currentDate: Date = new Date();
+
+      // Set both dates to midnight to ensure an accurate day count
+      const start: Date = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+      const end: Date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+
+      // Calculate the time difference in milliseconds
+      const timeDifference: number = end.getTime() - start.getTime();
+      const daysSinceStart: number = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+      const categoryIndex = daysSinceStart % allCategories.length;
+      this.todaysCategory = allCategories[categoryIndex];
+
       const questionGenerationAiPrompt =
+
+        // --- Removed for 'categories'
+        // await promptGeneratorHistory(
+        //   previousQuestionsText,
+        //   randomSeed);
+
+        // --
+
+
         await promptGeneratorHistory(
-          previousQuestionsText,
-          randomSeed);
+          randomSeed,
+          this.todaysCategory);
+
+      console.log('category:', this.todaysCategory);
 
       try {
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
-          generationConfig: { temperature: 1.4 } // 0 = most predictable, 1 = most random
+          generationConfig: { temperature: 1.3 } // 0 = most predictable, 1 = most random
         });
+
         const response = await result.response;
         const responseText = response.text();
         const cleaned = responseText.replace(/```json|```/g, '').trim();
@@ -255,7 +290,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
           {
             prompt: questionGenerationAiPrompt,
             randomSeed,
-            previousQuestionsCount: previousQuestions.length
+            previousQuestionsCount: 0
           });
         throw geminiError; // Re-throw to be caught by outer try-catch
       }

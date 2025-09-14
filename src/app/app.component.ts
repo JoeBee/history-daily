@@ -43,10 +43,9 @@ export class AppComponent implements OnInit {
     const estDate = new Date(today.toLocaleString("en-US", { timeZone: "America/New_York" }));
     const month = estDate.toLocaleString('default', { month: 'long' });
     const day = estDate.getDate();
-    // const year = estDate.getFullYear();
-    // const todayDate = `${month} ${day}, ${year}`;
-    const todayDate = `${month} ${day}`;
-    this.TodayDateString = `Today in history: ${todayDate}`;
+    const year = estDate.getFullYear();
+    const todayDate = `${month} ${day}, ${year}`;
+    this.TodayDateString = `${todayDate}`;
   }
 
   // TODO: Add theme toggle

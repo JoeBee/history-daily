@@ -8,6 +8,8 @@
     </mat-card>
 
     <ng-container *ngIf="isOnline && !hasPlayedTodayHistory && !quickPausing">
+        <div class="category-header">Today's Category:
+            {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
 
         <mat-card *ngIf="currentQuestionIndexHistory === questions.length && areAllQuestionsAnswered(questions)">
             <mat-card-content>
