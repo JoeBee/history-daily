@@ -7,6 +7,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
+import { TriviaCategory } from '@app/prompts/categories';
+import {
+  getFirestore, doc, getDoc as getFirestoreDoc,
+  setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch, DocumentSnapshot, DocumentData
+}
+  from 'firebase/firestore';
 
 interface Question {
   id: number;
@@ -36,6 +42,7 @@ interface QuizResults {
 })
 export class ResultsComponent implements OnInit {
   results: QuizResults | null = null;
+  todaysCategory: TriviaCategory | null = null;
 
   constructor(
     private snackBar: MatSnackBar,
@@ -62,7 +69,11 @@ export class ResultsComponent implements OnInit {
   }
 
   shareResults() {
-    this.shareService.shareResults(this.results);
+
+    // TODO TODO - Get category from firebase
+    // TODO this.getCategoryFromFirebase()
+    const category = null;
+    this.shareService.shareResults(this.results, category);
   }
 
   goBack() {
@@ -82,4 +93,13 @@ export class ResultsComponent implements OnInit {
     return '📖';  // Book
 
   }
+
+  //   async getCategoryFromFirebase() {
+  //     const app = initializeApp(environment.firebase);
+  // const db = getFirestore(app);
+  //     const docRef = doc(this.db, 'daily_data', this.today);
+  //     const docFromFirestore = await getFirestoreDoc(docRef);
+  //     const data = docFromFirestore.data() as QuizResults;
+  //     this.todaysCategory = data.todaysCategory;
+  //   }
 } 

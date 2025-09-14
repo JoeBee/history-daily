@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { TriviaCategory } from '@app/prompts/categories';
 import { DateTime } from 'luxon';
 
 interface Question {
@@ -22,10 +23,10 @@ interface QuizResults {
 export class ShareService {
     constructor(private snackBar: MatSnackBar) { }
 
-    shareResults(results: QuizResults | null) {
+    shareResults(results: QuizResults | null, category: TriviaCategory | null) {
         if (!results) return;
 
-        const emailBody = this.generateEmailBody(results);
+        const emailBody = this.generateEmailBody(results, category);
 
         // Copy to clipboard
         navigator.clipboard.writeText(emailBody).then(() => {
@@ -53,9 +54,15 @@ export class ShareService {
         return '📖';  // Book
     }
 
-    private generateEmailBody(results: QuizResults): string {
+    private generateEmailBody(results: QuizResults, category: TriviaCategory | null): string {
         const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
         let body = `My History Daily Results for ${formattedDate}\n\n`;
+
+        if (category) {
+            body += `My History Daily Results for ${category.category}\n\n`;
+        }
+        else
+            body += '\n';
 
         let totalScore = 0;
         results.questions.forEach((q, index) => {

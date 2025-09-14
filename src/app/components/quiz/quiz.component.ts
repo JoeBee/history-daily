@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch } from 'firebase/firestore';
+import { getFirestore, doc, getDoc as getFirestoreDoc, setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch, DocumentSnapshot, DocumentData } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
@@ -36,6 +36,7 @@ interface QuizResults {
   date: string;
   questions: Question[];
   totalScore: number;
+  todaysCategory: TriviaCategory;
 }
 
 
@@ -105,6 +106,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
         const parsedResultsHistory = JSON.parse(savedResultsHistory) as QuizResults;
 
         if (parsedResultsHistory) {
+          await this.getCategoryFromFirebase();
           this.results = parsedResultsHistory;
           this.questions = parsedResultsHistory.questions;
           this.totalScore = parsedResultsHistory.totalScore;
@@ -138,12 +140,15 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private async loadQuestions() {
     try {
       const docRef = doc(this.db, 'daily_data', this.today);
-      const docSnap = await getDoc(docRef);
+      const docFromFirestore = await getFirestoreDoc(docRef);
 
-      if (docSnap.exists()) {
-        console.log('Document exists:', docSnap.data());
-        const data = docSnap.data() as QuizResults;
+      console.log('docFromFirestore:', docFromFirestore.data());
+
+      if (docFromFirestore.exists()) {
+        console.log('Document exists:', docFromFirestore.data());
+        const data = docFromFirestore.data() as QuizResults;
         this.questions = data.questions;
+        this.todaysCategory = data.todaysCategory;
 
         const savedResults = localStorage.getItem(`results_${this.today}`);
         if (savedResults) {
@@ -161,6 +166,9 @@ export class QuizComponent implements OnInit, AfterViewInit {
           this.currentQuestionIndexHistory = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
         }
       } else {
+        // // Need to call firebase to get category
+        // const data = docFromFirestore.data() as QuizResults;
+        // this.todaysCategory = data.todaysCategory;
         await this.generateQuestionsHistory();
       }
     } catch (error) {
@@ -281,7 +289,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
         await setDoc(doc(this.db, 'daily_data', this.today), {
           date: this.today,
-          questions: this.questions
+          questions: this.questions,
+          todaysCategory: this.todaysCategory
         });
       } catch (geminiError) {
         // Special handling for Gemini AI errors
@@ -416,7 +425,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     if (savedResults) {
       this.results = JSON.parse(savedResults);
     }
-    this.shareService.shareResults(this.results);
+    this.shareService.shareResults(this.results, this.todaysCategory);
   }
 
   private showOfflineMessage() {
@@ -439,5 +448,14 @@ export class QuizComponent implements OnInit, AfterViewInit {
     });
     await batch.commit();
   }
+
+  async getCategoryFromFirebase() {
+
+    const docRef = doc(this.db, 'daily_data', this.today);
+    const docFromFirestore = await getFirestoreDoc(docRef);
+    const data = docFromFirestore.data() as QuizResults;
+    this.todaysCategory = data.todaysCategory;
+  }
+
 
 } 
