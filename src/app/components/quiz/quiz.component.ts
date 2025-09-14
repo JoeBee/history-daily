@@ -15,6 +15,7 @@ import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { AnalyticsService } from '../../services/analytics.service';
+import { FirestoreService } from '../../services/firestore.service';
 // import { promptQuestionsGenerator_ThisDayInHistory as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
 import { promptQuestionsGenerator_Categories as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
 import { potentialCategories, TriviaCategory } from '@app/prompts/categories';
@@ -77,7 +78,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     private snackBar: MatSnackBar,
     private router: Router,
     private shareService: ShareService,
-    private analyticsService: AnalyticsService
+    private analyticsService: AnalyticsService,
+    private firestoreService: FirestoreService
   ) {
     // Initialize Firebase
     const app = initializeApp(environment.firebase);
@@ -106,7 +108,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
         const parsedResultsHistory = JSON.parse(savedResultsHistory) as QuizResults;
 
         if (parsedResultsHistory) {
-          await this.getCategoryFromFirebase();
+          this.todaysCategory = await this.firestoreService.getCategoryFromFirebase(this.today);
           this.results = parsedResultsHistory;
           this.questions = parsedResultsHistory.questions;
           this.totalScore = parsedResultsHistory.totalScore;
@@ -449,13 +451,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
     await batch.commit();
   }
 
-  async getCategoryFromFirebase() {
-
-    const docRef = doc(this.db, 'daily_data', this.today);
-    const docFromFirestore = await getFirestoreDoc(docRef);
-    const data = docFromFirestore.data() as QuizResults;
-    this.todaysCategory = data.todaysCategory;
-  }
 
 
 } 

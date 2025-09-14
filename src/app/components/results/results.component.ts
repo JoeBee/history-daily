@@ -7,12 +7,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
+import { FirestoreService } from '../../services/firestore.service';
 import { TriviaCategory } from '@app/prompts/categories';
-import {
-  getFirestore, doc, getDoc as getFirestoreDoc,
-  setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch, DocumentSnapshot, DocumentData
-}
-  from 'firebase/firestore';
 
 interface Question {
   id: number;
@@ -47,15 +43,19 @@ export class ResultsComponent implements OnInit {
   constructor(
     private snackBar: MatSnackBar,
     private router: Router,
-    private shareService: ShareService
+    private shareService: ShareService,
+    private firestoreService: FirestoreService
   ) { }
 
-  ngOnInit() {
+  async ngOnInit() {
     const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
       this.results = JSON.parse(savedResults);
     }
+
+    // Load today's category from Firestore
+    this.todaysCategory = await this.firestoreService.getCategoryFromFirebase(today);
   }
 
   getScoreDescription(): string {
@@ -69,11 +69,7 @@ export class ResultsComponent implements OnInit {
   }
 
   shareResults() {
-
-    // TODO TODO - Get category from firebase
-    // TODO this.getCategoryFromFirebase()
-    const category = null;
-    this.shareService.shareResults(this.results, category);
+    this.shareService.shareResults(this.results, this.todaysCategory);
   }
 
   goBack() {
@@ -94,12 +90,4 @@ export class ResultsComponent implements OnInit {
 
   }
 
-  //   async getCategoryFromFirebase() {
-  //     const app = initializeApp(environment.firebase);
-  // const db = getFirestore(app);
-  //     const docRef = doc(this.db, 'daily_data', this.today);
-  //     const docFromFirestore = await getFirestoreDoc(docRef);
-  //     const data = docFromFirestore.data() as QuizResults;
-  //     this.todaysCategory = data.todaysCategory;
-  //   }
 } 

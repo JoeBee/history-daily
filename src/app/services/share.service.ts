@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TriviaCategory } from '@app/prompts/categories';
 import { DateTime } from 'luxon';
+import { FirestoreService } from './firestore.service';
 
 interface Question {
     id: number;
@@ -21,7 +22,10 @@ interface QuizResults {
     providedIn: 'root'
 })
 export class ShareService {
-    constructor(private snackBar: MatSnackBar) { }
+    constructor(
+        private snackBar: MatSnackBar,
+        private firestoreService: FirestoreService
+    ) { }
 
     shareResults(results: QuizResults | null, category: TriviaCategory | null) {
         if (!results) return;
@@ -55,11 +59,12 @@ export class ShareService {
     }
 
     private generateEmailBody(results: QuizResults, category: TriviaCategory | null): string {
+
         const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
         let body = `My History Daily Results for ${formattedDate}\n\n`;
 
         if (category) {
-            body += `My History Daily Results for ${category.category}\n\n`;
+            body += `🌍 Today's Category: ${category.category}\n\n`;
         }
         else
             body += '\n';
@@ -84,4 +89,5 @@ export class ShareService {
 
         return body;
     }
-} 
+}
+

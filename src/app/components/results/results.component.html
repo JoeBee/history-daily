@@ -1,9 +1,12 @@
 <div class="results-container" style="margin-top: 0;">
     <mat-card *ngIf="results" style="margin-top: 0px;">
 
-
+        <div class="category-header">Today's Category:
+            {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
         <div class="results-header-row" style="margin-top: 0px;margin-bottom: 5px;
         margin-left: 12px;">
+
+
             <h2 class="results-title">Quiz Complete!</h2>
             <button mat-raised-button color="primary" (click)="shareResults()" class="share-btn">
                 <mat-icon>share</mat-icon>
