@@ -10,7 +10,7 @@ interface Question {
 }
 
 
-
+// DAILY QUESTIONS PROMPT -- Categories
 export async function promptQuestionsGenerator_Categories(
     randomSeed: number,
     category: TriviaCategory): Promise<string> {
@@ -26,7 +26,8 @@ export async function promptQuestionsGenerator_Categories(
         - Questions should be based on the description, '${category.description}'
         
         - All questions must be easy to understand and answer.
-        - All answers must be easy to get.
+        - All answers must start very easy and become more difficult.
+        - The most difficult question should be at a 6th or 7th grade level.
         - Avoid answers that are merely a component or direct repetition of the question's phrasing.**
         - Each answer should be very short.
         - All questions asked should have an unambiguous correct answer.

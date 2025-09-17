@@ -280,7 +280,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       try {
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: questionGenerationAiPrompt }] }],
-          generationConfig: { temperature: 1.3 } // 0 = most predictable, 1 = most random
+          generationConfig: { temperature: 1.0 } // 0 = most predictable, 1 = most random
         });
 
         const response = await result.response;
