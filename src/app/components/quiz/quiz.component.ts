@@ -261,6 +261,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
       const categoryIndex = daysSinceStart % allCategories.length;
       this.todaysCategory = allCategories[categoryIndex];
 
+      console.log('* todaysCategory:', categoryIndex, this.todaysCategory);
+
       const questionGenerationAiPrompt =
 
         // --- Removed for 'categories'

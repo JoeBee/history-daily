@@ -101,6 +101,7 @@ export function promptAnswer(question: Question): string {
 
     Partial credit for spelling errors.
 
+    Ignore capitalization and punctuation. Do not deduct points for this. Do not deduct points for capitalization or punctuation.
     Do not deduct points for the user's answer not being in the exact same format as the correct answer.
     Do not deduct points for capitalization.
     Do not deduct points for punctuation.
