@@ -5,11 +5,26 @@
 /tmp
 /out-tsc
 /bazel-out
+*.js.map
 
 # Node
 /node_modules
 npm-debug.log
+npm-debug.log*
 yarn-error.log
+yarn.lock
+package-lock.json
+lerna-debug.log
+.pnpm-debug.log
+
+# Angular
+/.angular/cache
+.angular/
+*.ngfactory.ts
+*.ngsummary.json
+*.shim.ts
+*.spec.ts
+*.spec.js
 
 # IDEs and editors
 .idea/
@@ -19,6 +34,10 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
+*.sublime-project
+*.swp
+*.swo
+*~
 
 # Visual Studio Code
 .vscode/*
@@ -29,17 +48,23 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
 .sass-cache/
 /connect.lock
 /coverage
 /libpeerconnection.log
 testem.log
 /typings
+*.log
 
 # System files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+Desktop.ini
 
 # Environment files
 .env
@@ -47,10 +72,44 @@ Thumbs.db
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
 
 # Firebase
 .firebase/
+.firebaserc.local
 firebase-debug.log
-firebase-debug.*.log 
+firebase-debug.*.log
+firestore-debug.log
+firestore-debug.*.log
+ui-debug.log
+*.cache
+.runtimeconfig.json
 src/environments/environment.prod.ts
 src/environments/environment.ts
+firebase-export-*.json
+
+# Firebase Functions
+functions/lib/
+functions/node_modules/
+functions/.env
+functions/.env.local
+functions/.runtimeconfig.json
+functions/package-lock.json
+
+# GitHub
+.github/workflows/*.yml
+!.github/workflows/*.example.yml
+.github/ISSUE_TEMPLATE/
+.github/PULL_REQUEST_TEMPLATE/
+
+# Testing
+/coverage
+.nyc_output
+junit.xml
+test-results/
+*.lcov
+
+# Build artifacts
+*.tgz
+*.tar.gz
+.cache/
