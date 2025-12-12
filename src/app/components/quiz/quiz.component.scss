@@ -1,11 +1,9 @@
 .results-header-row {
-    // background-color: yellow;
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 97%;
     margin-bottom: 0;
-    // margin-right: 16px;
     padding: 0 12px;
 
     box-sizing: border-box;
@@ -42,17 +40,7 @@
     }
 }
 
-// --------------------------------------------------------------------------
-// *** This first section is for the input field height ***
-
-// :host ::ng-deep .mat-mdc-form-field-infix {
-//     margin: 0px !important;
-//     padding: 0px !important;
-//     max-height: 16px !important;
-// }
-/* In your component's .scss file */
-/* In your component's .scss file */
-/* In your component's .scss file */
+// Input field height styling
 :host ::ng-deep .mat-mdc-form-field-wrapper {
     padding-bottom: 0 !important;
     margin: 0 !important;
@@ -255,7 +243,6 @@ mat-card-content {
 
 mat-card {
     margin-bottom: 0px !important;
-    // margin-top: 31px;
 }
 
 @media (max-width: 768px) {

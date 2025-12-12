@@ -3,13 +3,7 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore, doc, getDoc as getFirestoreDoc } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { TriviaCategory } from '@app/prompts/categories';
-
-interface QuizResults {
-    date: string;
-    questions: any[];
-    totalScore: number;
-    todaysCategory: TriviaCategory;
-}
+import { QuizResults } from '../models/quiz.models';
 
 @Injectable({
     providedIn: 'root'
@@ -35,7 +29,7 @@ export class FirestoreService {
 
             if (docFromFirestore.exists()) {
                 const data = docFromFirestore.data() as QuizResults;
-                return data.todaysCategory;
+                return data.todaysCategory ?? null;
             }
 
             return null;

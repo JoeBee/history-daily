@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { getFunctions, Functions } from 'firebase/functions';
 import { initializeApp } from 'firebase/app';
 import { environment } from '@environments/environment';
 
@@ -7,12 +6,10 @@ import { environment } from '@environments/environment';
   providedIn: 'root'
 })
 export class GeminiService {
-  private functions: Functions;
   private functionsUrl: string;
 
   constructor() {
     const app = initializeApp(environment.firebase);
-    this.functions = getFunctions(app);
     
     // Get the functions URL - use the project ID from Firebase config
     // Firebase Functions URL format: https://REGION-PROJECT_ID.cloudfunctions.net/FUNCTION_NAME
@@ -21,8 +18,6 @@ export class GeminiService {
     
     // Construct the base URL correctly (no double dashes)
     this.functionsUrl = `https://${region}-${projectId}.cloudfunctions.net`;
-    
-    console.log('Firebase Functions URL:', this.functionsUrl);
   }
 
   /**

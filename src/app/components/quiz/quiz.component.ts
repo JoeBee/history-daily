@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, QueryList, ViewChildren, AfterViewInit } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren, AfterViewInit, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -9,36 +9,16 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc as getFirestoreDoc, setDoc, deleteDoc, collection, getDocs, addDoc, query, where, writeBatch, DocumentSnapshot, DocumentData } from 'firebase/firestore';
+import { getFirestore, doc, getDoc as getFirestoreDoc, setDoc, collection, addDoc } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { AnalyticsService } from '../../services/analytics.service';
 import { FirestoreService } from '../../services/firestore.service';
 import { GeminiService } from '../../services/gemini.service';
-// import { promptQuestionsGenerator_ThisDayInHistory as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
-import { promptQuestionsGenerator_Categories as promptGeneratorHistory, promptAnswer as promptAnswerHistory, promptQuestionsGenerator_Categories as promptGeneratorCategories } from '../../prompts/history-prompts';
+import { promptQuestionsGenerator_Categories as promptGeneratorHistory, promptAnswer as promptAnswerHistory } from '../../prompts/history-prompts';
 import { potentialCategories, TriviaCategory } from '@app/prompts/categories';
-// import { promptGenerator as promptGeneratorCitizenship, promptAnswer as promptAnswerCitizenship } from '../../prompts/citizenship-prompts';
-
-
-
-
-interface Question {
-  id: number;
-  question: string;
-  correct_answer: string;
-  user_answer?: string;
-  score?: number;
-  explanation?: string;
-}
-
-interface QuizResults {
-  date: string;
-  questions: Question[];
-  totalScore: number;
-  todaysCategory: TriviaCategory;
-}
+import { Question, QuizResults } from '../../models/quiz.models';
 
 
 @Component({
@@ -143,13 +123,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
       const docRef = doc(this.db, 'daily_data', this.today);
       const docFromFirestore = await getFirestoreDoc(docRef);
 
-      console.log('docFromFirestore:', docFromFirestore.data());
-
       if (docFromFirestore.exists()) {
-        console.log('Document exists:', docFromFirestore.data());
         const data = docFromFirestore.data() as QuizResults;
         this.questions = data.questions;
-        this.todaysCategory = data.todaysCategory;
+        this.todaysCategory = data.todaysCategory ?? null;
 
         const savedResults = localStorage.getItem(`results_${this.today}`);
         if (savedResults) {
@@ -167,9 +144,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
           this.currentQuestionIndexHistory = lastAnsweredIndex === -1 ? this.questions.length : lastAnsweredIndex;
         }
       } else {
-        // // Need to call firebase to get category
-        // const data = docFromFirestore.data() as QuizResults;
-        // this.todaysCategory = data.todaysCategory;
         await this.generateQuestionsHistory();
       }
     } catch (error) {
@@ -177,31 +151,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       throw error; // Re-throw to be caught by ngOnInit
     }
   }
-  /*
-    private async getAllPreviousQuestionsHistory(): Promise<string[]> {
-      const questionsSet = new Set<string>();
-      const querySnapshot = await getDocs(collection(this.db, 'daily_data'));
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        if (data['questions'] && Array.isArray(data['questions'])) {
-          data['questions'].forEach((q: any) => {
-            if (q.question) questionsSet.add(q.question);
-          });
-        }
-      });
-  
-  
-      // *** Set number of questions back here ***
-      // Convert Set to Array and get the last 100 questions (20 days of questions)
-      // Set number of days/questions back here 
-      // 100 questions is 20 days
-      // 250 questions is 50 days
-      const allQuestions = Array.from(questionsSet);
-      const previousQuestions = allQuestions.slice(-500);
-  
-      return previousQuestions;
-    }
-    */
 
   private async logErrorToFirebase(error: any, context: string, additionalInfo: any = {}) {
     try {
@@ -348,19 +297,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
 
-  // DAILY QUESTIONS PROMPT
   private async generateQuestionsHistory() {
     try {
-
-      /* --- Removed for 'categories'
-      const previousQuestions = await this.getAllPreviousQuestionsHistory();
-      const previousQuestionsText = previousQuestions.length > 0
-        ? previousQuestions.map(q => `- ${q}`).join('\n')
-        : 'None';
-      */
-      // console.log('*** previousQuestions - 20 DAYS', previousQuestions);
-
-      // 'randomSeed' not used as of 7-6-2025
       const randomSeed = Math.floor(Math.random() * 1000000);
 
       // Days since 1-1-25 to determine category
@@ -379,23 +317,10 @@ export class QuizComponent implements OnInit, AfterViewInit {
       const categoryIndex = daysSinceStart % allCategories.length;
       this.todaysCategory = allCategories[categoryIndex];
 
-      console.log('* todaysCategory:', categoryIndex, this.todaysCategory);
-
-      const questionGenerationAiPrompt =
-
-        // --- Removed for 'categories'
-        // await promptGeneratorHistory(
-        //   previousQuestionsText,
-        //   randomSeed);
-
-        // --
-
-
-        await promptGeneratorHistory(
-          randomSeed,
-          this.todaysCategory);
-
-      console.log('category:', this.todaysCategory);
+      const questionGenerationAiPrompt = await promptGeneratorHistory(
+        randomSeed,
+        this.todaysCategory
+      );
 
       try {
         // Call Firebase Function instead of direct API
@@ -684,22 +609,4 @@ export class QuizComponent implements OnInit, AfterViewInit {
       duration: 5000
     });
   }
-
-  async cleanupOldLogs() {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    const logsRef = collection(this.db, 'error_logs');
-    const q = query(logsRef, where('timestamp', '<', thirtyDaysAgo.toISOString()));
-    const snapshot = await getDocs(q);
-
-    const batch = writeBatch(this.db);
-    snapshot.docs.forEach(doc => {
-      batch.delete(doc.ref);
-    });
-    await batch.commit();
-  }
-
-
-
 } 

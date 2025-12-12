@@ -9,20 +9,7 @@ import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { FirestoreService } from '../../services/firestore.service';
 import { TriviaCategory } from '@app/prompts/categories';
-
-interface Question {
-  id: number;
-  question: string;
-  correct_answer: string;
-  user_answer?: string;
-  score?: number;
-}
-
-interface QuizResults {
-  date: string;
-  questions: Question[];
-  totalScore: number;
-}
+import { Question, QuizResults } from '../../models/quiz.models';
 
 @Component({
   selector: 'app-results',
@@ -77,7 +64,6 @@ export class ResultsComponent implements OnInit {
   }
 
   getScoreEmoji(): string {
-    // 👍 😕
     if (!this.results) return '';
     const score = this.results.totalScore / this.results.questions.length;
     if (score == 100) return '🏆';

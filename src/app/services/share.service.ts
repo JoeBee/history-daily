@@ -3,20 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TriviaCategory } from '@app/prompts/categories';
 import { DateTime } from 'luxon';
 import { FirestoreService } from './firestore.service';
-
-interface Question {
-    id: number;
-    question: string;
-    correct_answer: string;
-    user_answer?: string;
-    score?: number;
-}
-
-interface QuizResults {
-    date: string;
-    questions: Question[];
-    totalScore: number;
-}
+import { Question, QuizResults } from '../models/quiz.models';
 
 @Injectable({
     providedIn: 'root'
@@ -78,7 +65,6 @@ export class ShareService {
         });
         const averageScore = totalScore / results.questions.length;
         let overallEmoji = this.getScoreEmoji(averageScore);
-        // body += `Total Score: ${results.totalScore} ${overallEmoji}\n\n`;
 
         overallEmoji = results.totalScore === 500 ? '👑' : overallEmoji;
         body += `\nTotal Score: ${results.totalScore} ${overallEmoji}`;
