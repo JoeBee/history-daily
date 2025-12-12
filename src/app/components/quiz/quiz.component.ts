@@ -69,12 +69,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
   quickPausing = true;
   private db: any;
   results: QuizResults | null = null;
-  // Model name - try these in order if one doesn't work:
-  // 1. gemini-1.5-pro (most likely to work)
-  // 2. gemini-1.5-flash-001 (with version suffix)
-  // 3. gemini-pro (older but widely supported)
-  // If none work, check API key permissions in Google Cloud Console
-  private readonly geminiModel = 'gemini-1.5-pro';
+  // Model name - using gemini-flash-latest via v1beta API
+  private readonly geminiModel = 'gemini-flash-latest';
 
   today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
   todaysCategory: TriviaCategory | null = null;
@@ -259,23 +255,23 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private isQuotaError(error: any): boolean {
     // Check various error message locations
     const errorMessage = (
-      error?.message || 
+      error?.message ||
       error?.error?.message ||
       error?.statusText ||
       error?.response?.error?.message ||
-      error?.toString() || 
+      error?.toString() ||
       ''
     ).toLowerCase();
-    
+
     // Check status codes
     const statusCode = error?.status || error?.code || error?.response?.status;
-    
-    return errorMessage.includes('quota') || 
-           errorMessage.includes('quota exceeded') ||
-           errorMessage.includes('resource_exhausted') ||
-           errorMessage.includes('rate limit') ||
-           statusCode === 429 ||
-           statusCode === 'RESOURCE_EXHAUSTED';
+
+    return errorMessage.includes('quota') ||
+      errorMessage.includes('quota exceeded') ||
+      errorMessage.includes('resource_exhausted') ||
+      errorMessage.includes('rate limit') ||
+      statusCode === 429 ||
+      statusCode === 'RESOURCE_EXHAUSTED';
   }
 
   /**
@@ -284,28 +280,28 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private extractRetryDelay(error: any): number {
     // Check various error message locations
     const errorMessage = (
-      error?.message || 
+      error?.message ||
       error?.error?.message ||
       error?.response?.error?.message ||
-      error?.toString() || 
+      error?.toString() ||
       ''
     );
-    
+
     // Try to extract retry delay from error message
-    const match = errorMessage.match(/Please retry in ([\d.]+)s/i) || 
-                  errorMessage.match(/retry.*?(\d+\.?\d*)\s*second/i);
-    
+    const match = errorMessage.match(/Please retry in ([\d.]+)s/i) ||
+      errorMessage.match(/retry.*?(\d+\.?\d*)\s*second/i);
+
     if (match) {
       return Math.ceil(parseFloat(match[1])) * 1000; // Convert to milliseconds
     }
-    
+
     // Check for retry-after header
-    const retryAfter = error?.response?.headers?.['retry-after'] || 
-                       error?.headers?.['retry-after'];
+    const retryAfter = error?.response?.headers?.['retry-after'] ||
+      error?.headers?.['retry-after'];
     if (retryAfter) {
       return parseInt(retryAfter) * 1000;
     }
-    
+
     return 5000; // Default 5 seconds
   }
 
@@ -318,36 +314,36 @@ export class QuizComponent implements OnInit, AfterViewInit {
     context: string = 'api_call'
   ): Promise<T> {
     let lastError: any;
-    
+
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         return await apiCall();
       } catch (error: any) {
         lastError = error;
-        
+
         // If it's a quota error, wait and retry
         if (this.isQuotaError(error) && attempt < maxRetries) {
           const delay = this.extractRetryDelay(error);
           const waitTime = delay + (attempt * 1000); // Add extra second per attempt
-          
+
           console.warn(`Quota error on attempt ${attempt + 1}/${maxRetries + 1}. Retrying in ${waitTime}ms...`);
-          
+
           // Show user-friendly message
           this.snackBar.open(
             `API quota limit reached. Retrying in ${Math.ceil(waitTime / 1000)} seconds...`,
             'Close',
             { duration: Math.min(waitTime, 10000) }
           );
-          
+
           await new Promise(resolve => setTimeout(resolve, waitTime));
           continue;
         }
-        
+
         // For non-quota errors or final attempt, throw immediately
         throw error;
       }
     }
-    
+
     throw lastError;
   }
 
@@ -410,13 +406,13 @@ export class QuizComponent implements OnInit, AfterViewInit {
             1.0
           );
         }, 3, 'generateQuestions');
-        
+
         if (!responseText || responseText.trim().length === 0) {
           throw new Error('Empty response from Gemini API');
         }
-        
+
         const cleaned = responseText.replace(/```json|```/g, '').trim();
-        
+
         let data;
         try {
           data = JSON.parse(cleaned);
@@ -424,11 +420,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
           console.error('Failed to parse Gemini response:', cleaned);
           throw new Error(`Invalid JSON response from Gemini API: ${parseError}`);
         }
-        
+
         if (!data.questions || !Array.isArray(data.questions)) {
           throw new Error('Invalid response format: missing questions array');
         }
-        
+
         this.questions = data.questions;
 
         await setDoc(doc(this.db, 'daily_data', this.today), {
@@ -439,7 +435,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       } catch (geminiError: any) {
         // Log the full error for debugging
         console.error('Gemini API error in generateQuestions:', geminiError);
-        
+
         // Special handling for Gemini AI errors
         await this.logErrorToFirebase(geminiError,
           'generateQuestions_gemini',
@@ -456,7 +452,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
           }).catch(logError => {
             console.error('Failed to log error to Firebase:', logError);
           });
-        
+
         // Show user-friendly error message
         if (this.isQuotaError(geminiError)) {
           this.snackBar.open(
@@ -485,12 +481,12 @@ export class QuizComponent implements OnInit, AfterViewInit {
             { duration: 8000 }
           );
         }
-        
+
         throw geminiError; // Re-throw to be caught by outer try-catch
       }
     } catch (error: any) {
       console.error('Error in generateQuestions:', error);
-      await this.logErrorToFirebase(error, 'generateQuestions', { 
+      await this.logErrorToFirebase(error, 'generateQuestions', {
         today: this.today,
         errorDetails: {
           message: error?.message,
@@ -499,7 +495,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }).catch(logError => {
         console.error('Failed to log error to Firebase:', logError);
       });
-      
+
       // Only show snackbar if not already shown by inner catch
       if (!this.isQuotaError(error)) {
         this.snackBar.open('Error generating questions. Please try again.', 'Close', { duration: 5000 });
@@ -514,7 +510,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   async submitAnswerHistory(index: number) {
     if (!this.questions[index].user_answer) return;
-    
+
     const startTime = performance.now();
 
     try {
@@ -531,17 +527,17 @@ export class QuizComponent implements OnInit, AfterViewInit {
             this.questions[index].user_answer || ''
           );
         }, 3, 'submitAnswer');
-        
+
         if (!responseText || responseText.trim().length === 0) {
           throw new Error('Empty response from Gemini API when grading answer');
         }
-        
+
         const scoreMatch = responseText.match(/Score:\s*(\d+)/i);
         const explanationMatch = responseText.match(/Explanation:\s*([\s\S]*?)(?=\n\n|$)/i);
 
         const score = scoreMatch ? parseInt(scoreMatch[1], 10) : 0;
         const explanation = explanationMatch ? explanationMatch[1].trim() : '';
-        
+
         // Validate score is within expected range
         if (score < 0 || score > 100) {
           console.warn(`Unexpected score value: ${score}, defaulting to 0`);
@@ -585,7 +581,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       } catch (geminiError: any) {
         // Log the full error for debugging
         console.error('Gemini API error in submitAnswer:', geminiError);
-        
+
         // Special handling for Gemini AI errors
         await this.logErrorToFirebase(geminiError, 'submitAnswerHistory_gemini', {
           questionIndex: index,
@@ -601,7 +597,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
         }).catch(logError => {
           console.error('Failed to log error to Firebase:', logError);
         });
-        
+
         // Show user-friendly error message
         if (this.isQuotaError(geminiError)) {
           this.snackBar.open(
@@ -626,7 +622,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
             { duration: 8000 }
           );
         }
-        
+
         throw geminiError; // Re-throw to be caught by outer try-catch
       }
     } catch (error: any) {
@@ -642,7 +638,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }).catch(logError => {
         console.error('Failed to log error to Firebase:', logError);
       });
-      
+
       // Only show snackbar if not already shown by inner catch
       if (!this.isQuotaError(error)) {
         this.snackBar.open('Error grading answer. Please try again.', 'Close', { duration: 5000 });

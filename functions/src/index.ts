@@ -72,7 +72,7 @@ async function getGeminiApiKey(): Promise<string> {
   }
 
   // Fallback to hardcoded key (should be replaced with secret)
-  const fallbackKey: string = "AIzaSyApNs8hfB0PwnwyZ3Nh1DGUiH566BPaBfs";
+  const fallbackKey: string = "AIzaSyB7Bdz-VrkQgHoyv_3KXjwytG-LU-i8dJ4";
   if (fallbackKey && fallbackKey.length > 0) {
     console.warn("Using fallback API key. Consider setting GEMINI_API_KEY as a Firebase secret.");
     return fallbackKey;
@@ -97,7 +97,9 @@ interface GradeAnswerRequest {
  * Generate questions using Gemini API via Vertex AI
  * Using onRequest with CORS support
  */
-export const generateQuestions = functions.https.onRequest(
+export const generateQuestions = functions.runWith({
+  secrets: ['GEMINI_API_KEY']
+}).https.onRequest(
   async (req, res) => {
     // Enable CORS - must be set before any response
     const corsHeaders = {
@@ -131,10 +133,10 @@ export const generateQuestions = functions.https.onRequest(
       const apiKey = await getGeminiApiKey();
       console.log("Using API key authentication (first 10 chars):", apiKey.substring(0, 10) + "...");
 
-      const model = data.model || "gemini-1.5-pro";
+      const model = data.model || "gemini-flash-latest";
       // Use direct REST API with API key in URL query parameter
       // This ensures we ONLY use API key auth and avoid any OAuth credentials
-      const endpoint = `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const requestBody = {
         contents: [
@@ -220,7 +222,9 @@ export const generateQuestions = functions.https.onRequest(
  * Grade an answer using Gemini API via Vertex AI
  * Using onRequest with CORS support
  */
-export const gradeAnswer = functions.https.onRequest(
+export const gradeAnswer = functions.runWith({
+  secrets: ['GEMINI_API_KEY']
+}).https.onRequest(
   async (req, res) => {
     // Enable CORS - must be set before any response
     const corsHeaders = {
@@ -272,10 +276,10 @@ Explanation: [brief explanation of the grade].
 - User Answer: "${data.userAnswer}"
         `;
 
-      const model = "gemini-1.5-pro";
+      const model = "gemini-flash-latest";
       // Use direct REST API with API key in URL query parameter
       // This ensures we ONLY use API key auth and avoid any OAuth credentials
-      const endpoint = `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const requestBody = {
         contents: [
