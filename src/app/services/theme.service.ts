@@ -23,7 +23,7 @@ export class ThemeService {
         return this.themeSubject.value;
     }
 
-    setTheme(isDark: boolean) {
+    setTheme(isDark: boolean): void {
         this.themeSubject.next(isDark);
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
         document.body.classList.toggle('dark-theme', isDark);

@@ -34,11 +34,16 @@ export class ResultsComponent implements OnInit {
     private firestoreService: FirestoreService
   ) { }
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
-      this.results = JSON.parse(savedResults);
+      try {
+        this.results = JSON.parse(savedResults) as QuizResults;
+      } catch (error) {
+        console.error('Error parsing saved results:', error);
+        this.snackBar.open('Error loading saved results.', 'Close', { duration: 3000 });
+      }
     }
 
     // Load today's category from Firestore
@@ -46,7 +51,9 @@ export class ResultsComponent implements OnInit {
   }
 
   getScoreDescription(): string {
-    if (!this.results) return '';
+    if (!this.results || this.results.questions.length === 0) {
+      return '';
+    }
     const score = this.results.totalScore / this.results.questions.length;
     if (score >= 90) return "Outstanding! You’re a true historian of the ages!";
     if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
@@ -55,25 +62,26 @@ export class ResultsComponent implements OnInit {
     return "Keep digging! Every historian starts with curiosity!";
   }
 
-  shareResults() {
+  shareResults(): void {
     this.shareService.shareResults(this.results, this.todaysCategory);
   }
 
-  goBack() {
+  goBack(): void {
     this.router.navigate(['/']);
   }
 
   getScoreEmoji(): string {
-    if (!this.results) return '';
+    if (!this.results || this.results.questions.length === 0) {
+      return '';
+    }
     const score = this.results.totalScore / this.results.questions.length;
-    if (score == 100) return '🏆';
+    if (score === 100) return '🏆';
     if (score >= 90) return '🌟';  // Star 
     if (score >= 75) return '✨';  // Sparkles
-    if (score >= 60) return '😊';  // Thumbs up
-    if (score >= 40) return '👍';  // Smiling face
+    if (score >= 60) return '😊';  // Smiling face
+    if (score >= 40) return '👍';  // Thumbs up
     if (score >= 20) return '😕';
     return '📖';  // Book
-
   }
 
 } 

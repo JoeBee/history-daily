@@ -7,11 +7,11 @@
         </mat-card-content>
     </mat-card>
 
-    <ng-container *ngIf="isOnline && !hasPlayedTodayHistory && !quickPausing">
+    <ng-container *ngIf="isOnline && !hasPlayedToday && !isLoading">
         <div class="category-header">Today's Category:
             {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
 
-        <mat-card *ngIf="currentQuestionIndexHistory === questions.length && areAllQuestionsAnswered(questions)">
+        <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered(questions)">
             <mat-card-content>
 
                 <div class="results-header-row" style="margin-top: 0px;margin-bottom: 5px;
@@ -51,44 +51,42 @@
 
         <mat-card style="padding-top: 10px;  margin-top: 28px;" class="question-card"
             *ngFor="let question of questions.slice().reverse(); let i = index"
-            [style.display]="(questions.length - 1 - i) <= currentQuestionIndexHistory ? 'block' : 'none'"
-            [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndexHistory}">
+            [style.display]="(questions.length - 1 - i) <= currentQuestionIndex ? 'block' : 'none'"
+            [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndex}">
             <mat-card-content>
                 <div class="question-header">
                     <h3>Question {{questions.length - i}} of 5</h3>
                     <p class="question-text">{{question.question}}
                         <span class="question-text" style="color: gray;font-size: 20px;">
-                            {{(questions.length - 1 - i) < currentQuestionIndexHistory ? question.user_answer : '' }}
-                                </span>
+                            {{(questions.length - 1 - i) < currentQuestionIndex ? question.user_answer : '' }} </span>
                     </p>
                 </div>
 
                 <!-- ------------------------------ -->
 
-                <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndexHistory"
+                <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex"
                     style="align-items: center; gap: 8px; width: 100%; flex-wrap: nowrap; min-width: 0;">
 
                     <mat-form-field appearance="outline" style="white-space: nowrap; width: 60%; 
                         margin-right: 10px;">
 
                         <input matInput [(ngModel)]="question.user_answer" [id]="'focus-target_' + question.id"
-                            (keyup.enter)="submitAnswerHistory(questions.length - 1 - i)" maxlength="35"
-                            placeholder="Answer"
-                            [style.visibility]="(questions.length - 1 - i) < currentQuestionIndexHistory ? 'hidden' : 'visible'"
+                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35" placeholder="Answer"
+                            [style.visibility]="(questions.length - 1 - i) < currentQuestionIndex ? 'hidden' : 'visible'"
                             #answerInput style="white-space: nowrap; width: 100%;  font-size: 14px; 
                             font-style: italic; line-height: 1.2; padding: 8px 12px;">
                     </mat-form-field>
 
                     <button mat-raised-button color="primary"
                         style=" white-space: nowrap; max-width: 40px; height: 40px;"
-                        (click)="submitAnswerHistory(questions.length - 1 - i)"
-                        *ngIf="!question.score && (questions.length - 1 - i) === currentQuestionIndexHistory">
+                        (click)="submitAnswer(questions.length - 1 - i)"
+                        *ngIf="!question.score && (questions.length - 1 - i) === currentQuestionIndex">
                         Submit
                     </button>
                 </div>
                 <!-- -------------------- -->
 
-                <div *ngIf="(questions.length - 1 - i) < currentQuestionIndexHistory" class="score-display"
+                <div *ngIf="(questions.length - 1 - i) < currentQuestionIndex" class="score-display"
                     [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
                     <div class="score-info">
                         <span class="score">Score: {{question.score}}
@@ -107,7 +105,7 @@
 
     </ng-container>
 
-    <mat-card *ngIf="hasPlayedTodayHistory">
+    <mat-card *ngIf="hasPlayedToday">
         <mat-card-content>
             <h2>You've already played today!</h2>
             <p>Come back tomorrow to continue your daily journey through time.</p>

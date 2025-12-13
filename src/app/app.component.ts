@@ -24,25 +24,27 @@ import { InfoDialogComponent } from './components/info-dialog/info-dialog.compon
 export class AppComponent implements OnInit {
   isDarkTheme = false;
   TodayDateString = '';
+
   constructor(
     private themeService: ThemeService,
     private dialog: MatDialog
   ) { }
 
-  ngOnInit() {
+  private readonly TIMEZONE = 'America/New_York';
+
+  ngOnInit(): void {
     this.isDarkTheme = false;
     this.themeService.setTheme(this.isDarkTheme);
 
     const today = new Date();
-    const estDate = new Date(today.toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const estDate = new Date(today.toLocaleString('en-US', { timeZone: this.TIMEZONE }));
     const month = estDate.toLocaleString('default', { month: 'long' });
     const day = estDate.getDate();
     const year = estDate.getFullYear();
-    const todayDate = `${month} ${day}, ${year}`;
-    this.TodayDateString = `${todayDate}`;
+    this.TodayDateString = `${month} ${day}, ${year}`;
   }
 
-  openInfo() {
+  openInfo(): void {
     this.dialog.open(InfoDialogComponent, {
       width: '400px'
     });

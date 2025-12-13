@@ -8,29 +8,35 @@ declare let gtag: Function;
 export class AnalyticsService {
     constructor() { }
 
+    private readonly GA_MEASUREMENT_ID = 'G-TXRHMEW26P';
+
     public eventEmitter(
         eventName: string,
         eventCategory: string,
         eventAction: string,
         eventLabel?: string,
         eventValue?: number
-    ) {
-        gtag('event', eventName, {
-            event_category: eventCategory,
-            event_label: eventLabel,
-            value: eventValue,
-            event_action: eventAction
-        });
+    ): void {
+        if (typeof gtag !== 'undefined') {
+            gtag('event', eventName, {
+                event_category: eventCategory,
+                event_label: eventLabel,
+                value: eventValue,
+                event_action: eventAction
+            });
+        }
     }
 
-    public pageView(url: string) {
-        gtag('config', 'G-TXRHMEW26P', {
-            page_path: url
-        });
+    public pageView(url: string): void {
+        if (typeof gtag !== 'undefined') {
+            gtag('config', this.GA_MEASUREMENT_ID, {
+                page_path: url
+            });
+        }
     }
 
     // Quiz-specific tracking methods
-    public trackQuizStart(quizId: string) {
+    public trackQuizStart(quizId: string): void {
         this.eventEmitter(
             'quiz_start',
             'quiz',
@@ -39,7 +45,7 @@ export class AnalyticsService {
         );
     }
 
-    public trackQuizComplete(quizId: string, score: number, totalQuestions: number) {
+    public trackQuizComplete(quizId: string, score: number, totalQuestions: number): void {
         this.eventEmitter(
             'quiz_complete',
             'quiz',
@@ -49,7 +55,7 @@ export class AnalyticsService {
         );
     }
 
-    public trackQuestionAnswer(quizId: string, questionId: string, isCorrect: boolean, timeSpent: number) {
+    public trackQuestionAnswer(quizId: string, questionId: string, isCorrect: boolean, timeSpent: number): void {
         this.eventEmitter(
             'question_answer',
             'quiz',
@@ -59,7 +65,7 @@ export class AnalyticsService {
         );
     }
 
-    public trackFeatureInteraction(featureName: string, action: string) {
+    public trackFeatureInteraction(featureName: string, action: string): void {
         this.eventEmitter(
             'feature_interaction',
             'engagement',

@@ -1,5 +1,4 @@
 import { TriviaCategory } from './categories';
-import { Question } from '../models/quiz.models';
 
 
 // DAILY QUESTIONS PROMPT -- Categories
@@ -28,30 +27,5 @@ export async function promptQuestionsGenerator_Categories(
         `;
 
     return dailyQuestionsPrompt;
-}
-
-export function promptAnswer(question: Question): string {
-    return `
-    Grade the following answer for historical accuracy.
-    Partial credit is allowed if the answer is close to the correct answer.
-
-    For dates, decuct 1 point for every year off, maximum deduction of 100 points for this question.
-    For names, if the core identifier is present, partial credit is allowed.
-
-    Partial credit for spelling errors.
-
-    Ignore capitalization and punctuation. Do not deduct points for this. Do not deduct points for capitalization or punctuation.
-    Do not deduct points for the user's answer not being in the exact same format as the correct answer.
-    Do not deduct points for capitalization.
-    Do not deduct points for punctuation.
-    Please provide your response in the following format:
-    Score: [number between 0-100].
-    Explanation: [brief explanation of the grade].
-
-    'Explanation' should explain the grade in a way that is easy to understand and provide the correct answer.
-
-    - Question: "${question.question}" 
-    - Correct Answer: "${question.correct_answer}" 
-    - User Answer: "${question.user_answer}"`;
 }
 

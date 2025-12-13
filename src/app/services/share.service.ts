@@ -14,8 +14,10 @@ export class ShareService {
         private firestoreService: FirestoreService
     ) { }
 
-    shareResults(results: QuizResults | null, category: TriviaCategory | null) {
-        if (!results) return;
+    shareResults(results: QuizResults | null, category: TriviaCategory | null): void {
+        if (!results) {
+            return;
+        }
 
         const emailBody = this.generateEmailBody(results, category);
 
@@ -26,7 +28,7 @@ export class ShareService {
                 horizontalPosition: 'center',
                 verticalPosition: 'bottom'
             });
-        }).catch(err => {
+        }).catch(() => {
             this.snackBar.open('Failed to copy results', 'Close', {
                 duration: 2000,
                 horizontalPosition: 'center',
@@ -36,25 +38,24 @@ export class ShareService {
     }
 
     private getScoreEmoji(score: number): string {
-        if (score == 100) return '🏆';
+        if (score === 100) return '🏆';
         if (score >= 90) return '🌟';  // Star 
         if (score >= 75) return '✨';  // Sparkles
-        if (score >= 60) return '😊';  // Thumbs up
-        if (score >= 40) return '👍';  // Smiling face
+        if (score >= 60) return '😊';  // Smiling face
+        if (score >= 40) return '👍';  // Thumbs up
         if (score >= 20) return '😕';
         return '📖';  // Book
     }
 
     private generateEmailBody(results: QuizResults, category: TriviaCategory | null): string {
-
         const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
         let body = `My History Daily Results for ${formattedDate}\n\n`;
 
         if (category) {
             body += `🌍 Today's Category: ${category.category}\n\n`;
-        }
-        else
+        } else {
             body += '\n';
+        }
 
         let totalScore = 0;
         results.questions.forEach((q, index) => {
@@ -63,14 +64,13 @@ export class ShareService {
             body += `Q${index + 1}: ${score} ${emoji}\n`;
             totalScore += score;
         });
+
+        const PERFECT_SCORE = 500;
         const averageScore = totalScore / results.questions.length;
-        let overallEmoji = this.getScoreEmoji(averageScore);
+        let overallEmoji = results.totalScore === PERFECT_SCORE ? '👑' : this.getScoreEmoji(averageScore);
 
-        overallEmoji = results.totalScore === 500 ? '👑' : overallEmoji;
         body += `\nTotal Score: ${results.totalScore} ${overallEmoji}`;
-        body += results.totalScore === 500 ? `👑👑👑👑\n\n` : '\n\n';
-
-
+        body += results.totalScore === PERFECT_SCORE ? `👑👑👑👑\n\n` : '\n\n';
         body += `📜 Take your own daily history quiz at https://history-daily.com/\n`;
 
         return body;

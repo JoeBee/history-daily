@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc as getFirestoreDoc } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, Firestore } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { TriviaCategory } from '@app/prompts/categories';
 import { QuizResults } from '../models/quiz.models';
@@ -9,12 +9,20 @@ import { QuizResults } from '../models/quiz.models';
     providedIn: 'root'
 })
 export class FirestoreService {
-    private db: any;
+    private db: Firestore;
 
     constructor() {
         // Initialize Firebase
         const app = initializeApp(environment.firebase);
         this.db = getFirestore(app);
+    }
+
+    /**
+     * Gets the Firestore instance
+     * @returns Firestore instance
+     */
+    getFirestore(): Firestore {
+        return this.db;
     }
 
     /**
@@ -25,10 +33,10 @@ export class FirestoreService {
     async getCategoryFromFirebase(date: string): Promise<TriviaCategory | null> {
         try {
             const docRef = doc(this.db, 'daily_data', date);
-            const docFromFirestore = await getFirestoreDoc(docRef);
+            const docSnapshot = await getDoc(docRef);
 
-            if (docFromFirestore.exists()) {
-                const data = docFromFirestore.data() as QuizResults;
+            if (docSnapshot.exists()) {
+                const data = docSnapshot.data() as QuizResults;
                 return data.todaysCategory ?? null;
             }
 

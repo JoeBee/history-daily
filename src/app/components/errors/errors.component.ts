@@ -12,7 +12,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, getDocs, query, orderBy, limit, where, Timestamp } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, query, orderBy, limit, where, type Firestore } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { ErrorDetailsDialogComponent } from './error-details-dialog.component';
 
@@ -167,7 +167,7 @@ interface ErrorLog {
 export class ErrorsComponent implements OnInit {
   displayedColumns: string[] = ['timestamp', 'context', 'errorMessage', 'environment', 'details'];
   dataSource = new MatTableDataSource<ErrorLog>([]);
-  private db: any;
+  private db: Firestore;
   filterForm: FormGroup;
   contexts: string[] = [];
 
@@ -192,11 +192,11 @@ export class ErrorsComponent implements OnInit {
     });
   }
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     await this.loadErrors();
   }
 
-  private async loadErrors() {
+  private async loadErrors(): Promise<void> {
     try {
       const errorsRef = collection(this.db, 'error_logs');
       let q = query(errorsRef, orderBy('timestamp', 'desc'), limit(100));
@@ -221,8 +221,8 @@ export class ErrorsComponent implements OnInit {
       let errors: ErrorLog[] = [];
       const contextSet = new Set<string>();
 
-      querySnapshot.forEach((doc) => {
-        const error = { id: doc.id, ...doc.data() } as ErrorLog;
+      querySnapshot.forEach((docSnapshot) => {
+        const error = { id: docSnapshot.id, ...docSnapshot.data() } as ErrorLog;
         errors.push(error);
         contextSet.add(error.context);
       });
@@ -243,16 +243,16 @@ export class ErrorsComponent implements OnInit {
     }
   }
 
-  applyFilters() {
+  applyFilters(): void {
     this.loadErrors();
   }
 
-  clearFilters() {
+  clearFilters(): void {
     this.filterForm.reset();
     this.loadErrors();
   }
 
-  sortData(sort: Sort) {
+  sortData(sort: Sort): void {
     const data = this.dataSource.data.slice();
     if (!sort.active || sort.direction === '') {
       this.dataSource.data = data;
