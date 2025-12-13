@@ -267,7 +267,7 @@ Rules:
 
 Format (respond with ONLY these two lines):
 Score: [0-100]
-Explanation: Correct answer is "${data.correctAnswer}".
+Explanation: [Provide a clear, informative explanation. If correct, explain why it's right. If incorrect or partially correct, explain what was wrong and what the correct answer is. Include relevant context or reasoning for the score given.]
 
 Question: "${data.question}"
 User's Answer: "${data.userAnswer}"
