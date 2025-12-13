@@ -258,22 +258,20 @@ export const gradeAnswer = functions.runWith({
       const apiKey = await getGeminiApiKey();
       console.log("Using API key authentication (first 10 chars):", apiKey.substring(0, 10) + "...");
 
-      const prompt = `
-Grade the following answer for historical accuracy.
-Partial credit is allowed if the answer is close to the correct answer.
+      const prompt = `Grade this answer. Give partial credit if close.
 
-For dates, deduct 1 point for every year off, maximum deduction of 100 points for this question.
-For names, if the core identifier is present, partial credit is allowed.
-Partial credit for spelling errors.
-Ignore capitalization and punctuation. Do not deduct points for this.
+Rules:
+- Dates: -1 point per year off (max -100)
+- Names: Partial credit if main name is present
+- Ignore spelling, capitalization, punctuation
 
-Please provide your response in the following format:
-Score: [number between 0-100].
-Explanation: [brief explanation of the grade].
+Format (respond with ONLY these two lines):
+Score: [0-100]
+Explanation: Correct answer is "${data.correctAnswer}".
 
-- Question: "${data.question}" 
-- Correct Answer: "${data.correctAnswer}" 
-- User Answer: "${data.userAnswer}"
+Question: "${data.question}"
+User's Answer: "${data.userAnswer}"
+Correct Answer: "${data.correctAnswer}"
         `;
 
       const model = "gemini-flash-latest";
@@ -290,7 +288,8 @@ Explanation: [brief explanation of the grade].
         ],
         generationConfig: {
           temperature: 0.0,
-          maxOutputTokens: 512,
+          maxOutputTokens: 1000,
+          candidateCount: 1,
         },
       };
 

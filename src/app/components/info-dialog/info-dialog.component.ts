@@ -33,7 +33,7 @@ import { Router } from '@angular/router';
         <div class="clear-answers-section">
           <button mat-button class="clear-button" color="warn" (click)="clearDailyAnswers()">
             <span>Clear Daily Answers</span>
-            <span class="clear-description">You will be able to retake today's quiz</span>
+            <span class="clear-description">You will be able to<br>retake today's quiz</span>
           </button>
         </div>
         <span class="spacer"></span>

@@ -73,8 +73,7 @@
                         <input matInput [(ngModel)]="question.user_answer" [id]="'focus-target_' + question.id"
                             (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35" placeholder="Answer"
                             [style.visibility]="(questions.length - 1 - i) < currentQuestionIndex ? 'hidden' : 'visible'"
-                            #answerInput style="white-space: nowrap; width: 100%;  font-size: 14px; 
-                            font-style: italic; line-height: 1.2; padding: 8px 12px;">
+                            #answerInput>
                     </mat-form-field>
 
                     <button mat-raised-button color="primary"
@@ -97,7 +96,7 @@
                                 *ngIf="question.score !== undefined && question.score >= 50 && question.score < 80">👍</span>
                             <span *ngIf="question.score !== undefined && question.score < 50">😕</span>
                         </span>
-                        <span class="explanation">{{question.explanation}}</span>
+                        <span class="explanation" [innerHTML]="question.explanation"></span>
                     </div>
                 </div>
             </mat-card-content>

@@ -54,14 +54,16 @@
 
 :host ::ng-deep .mat-mdc-form-field-infix {
     margin: 0 !important;
-    padding: 0 4px !important; // Adjust horizontal padding as desired
+    padding: 9px 4px !important; // Add vertical padding to center the input
+    min-height: unset !important;
 }
 
 :host ::ng-deep .mat-mdc-input-element {
-    height: 124px !important; // Adjust to control the input's height
+    height: 24px !important; // Adjust to control the input's height
     line-height: 24px !important; // Crucial for vertically centering the text within the input
     font-size: 14px !important;
     padding: 0 !important;
+    margin: 0 !important;
 }
 
 // *** CRITICAL FOR PLACEHOLDER CENTERING WHEN NOT FLOATING ***
@@ -74,8 +76,8 @@
 :host ::ng-deep .mat-mdc-form-field-label {
     // This class is present when it's either the placeholder or the floating label.
     // We need to specifically target its default non-floating position.
-    top: 50% !important;
-    /* Position its top edge at the vertical center of its parent */
+    top: 21px !important;
+    /* Position to align with the input center (42px / 2 = 21px) */
     transform: translateY(-50%) !important;
     /* Move it up by half its own height to truly center */
     left: 4px !important;
@@ -202,6 +204,14 @@
             color: #666;
             font-style: italic;
             font-size: 0.9em;
+
+            ::ng-deep .correct-answer-highlight {
+                background-color: #ffeb3b;
+                font-weight: bold;
+                padding: 2px 4px;
+                border-radius: 3px;
+                font-style: normal;
+            }
         }
     }
 }
@@ -266,42 +276,42 @@ mat-card {
     }
 }
 
-.current-question {
-    position: relative;
-    border-radius: 4px;
-    padding: 0px;
+// .current-question {
+//     position: relative;
+//     border-radius: 4px;
+//     padding: 0px;
 
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border: 2px solid #2196f3;
-        border-radius: 4px;
-        animation: borderAnimation 5s linear infinite;
-    }
-}
+//     &::before {
+//         content: '';
+//         position: absolute;
+//         top: 0;
+//         left: 0;
+//         right: 0;
+//         bottom: 0;
+//         border: 2px solid #2196f3;
+//         border-radius: 4px;
+//         animation: borderAnimation 5s linear infinite;
+//     }
+// }
 
-@keyframes borderAnimation {
-    0% {
-        clip-path: inset(0 0 95% 0);
-    }
+// @keyframes borderAnimation {
+//     0% {
+//         clip-path: inset(0 0 95% 0);
+//     }
 
-    25% {
-        clip-path: inset(0 0 0 95%);
-    }
+//     25% {
+//         clip-path: inset(0 0 0 95%);
+//     }
 
-    50% {
-        clip-path: inset(95% 0 0 0);
-    }
+//     50% {
+//         clip-path: inset(95% 0 0 0);
+//     }
 
-    75% {
-        clip-path: inset(0 95% 0 0);
-    }
+//     75% {
+//         clip-path: inset(0 95% 0 0);
+//     }
 
-    100% {
-        clip-path: inset(0 0 95% 0);
-    }
-}
+//     100% {
+//         clip-path: inset(0 0 95% 0);
+//     }
+// }

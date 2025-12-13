@@ -518,7 +518,10 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
       }
 
       this.questions[index].score = validatedScore;
-      this.questions[index].explanation = explanation;
+      this.questions[index].explanation = this.highlightCorrectAnswer(
+        explanation,
+        this.questions[index].correct_answer
+      );
       this.totalScore += validatedScore;
 
       if (index < this.questions.length - 1) {
@@ -627,5 +630,22 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
     this.snackBar.open('You are offline. Please check your internet connection.', 'Close', {
       duration: 5000
     });
+  }
+
+  /**
+   * Highlights the correct answer in the explanation text
+   */
+  highlightCorrectAnswer(explanation: string, correctAnswer: string): string {
+    if (!explanation || !correctAnswer) {
+      return explanation;
+    }
+
+    // Create a case-insensitive regex to find the correct answer
+    // Use word boundaries to avoid partial matches
+    const escapedAnswer = correctAnswer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`\\b(${escapedAnswer})\\b`, 'gi');
+
+    // Wrap matches in a <mark> tag for highlighting
+    return explanation.replace(regex, '<mark class="correct-answer-highlight">$1</mark>');
   }
 } 
