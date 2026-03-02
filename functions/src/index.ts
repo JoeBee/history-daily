@@ -133,7 +133,7 @@ export const generateQuestions = functions.runWith({
       const apiKey = await getGeminiApiKey();
       console.log("Using API key authentication (first 10 chars):", apiKey.substring(0, 10) + "...");
 
-      const model = data.model || "gemini-flash-latest";
+      const model = data.model || "gemini-2.5-flash";
       // Use direct REST API with API key in URL query parameter
       // This ensures we ONLY use API key auth and avoid any OAuth credentials
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -274,7 +274,7 @@ User's Answer: "${data.userAnswer}"
 Correct Answer: "${data.correctAnswer}"
         `;
 
-      const model = "gemini-flash-latest";
+      const model = "gemini-2.5-flash";
       // Use direct REST API with API key in URL query parameter
       // This ensures we ONLY use API key auth and avoid any OAuth credentials
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;

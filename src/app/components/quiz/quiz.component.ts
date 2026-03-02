@@ -30,7 +30,7 @@ const QUIZ_CONSTANTS = {
   PERFECT_SCORE: 100,
   CATEGORY_START_DATE: '2025-01-01T00:00:00',
   TIMEZONE: 'America/New_York',
-  GEMINI_MODEL: 'gemini-flash-latest',
+  GEMINI_MODEL: 'gemini-2.5-flash',
   FOCUS_DELAY: 100,
   INPUT_FOCUS_DELAY: 100
 } as const;
