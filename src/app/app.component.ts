@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ThemeService } from './services/theme.service';
 import { InfoDialogComponent } from './components/info-dialog/info-dialog.component';
+import { TIMEZONE } from './config/constants';
 
 @Component({
   selector: 'app-root',
@@ -22,26 +23,22 @@ import { InfoDialogComponent } from './components/info-dialog/info-dialog.compon
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent implements OnInit {
-  isDarkTheme = false;
-  TodayDateString = '';
+  todayDateString = '';
 
   constructor(
     private themeService: ThemeService,
     private dialog: MatDialog
   ) { }
 
-  private readonly TIMEZONE = 'America/New_York';
-
   ngOnInit(): void {
-    this.isDarkTheme = false;
-    this.themeService.setTheme(this.isDarkTheme);
+    this.themeService.setTheme(this.themeService.getIsDarkTheme());
 
     const today = new Date();
-    const estDate = new Date(today.toLocaleString('en-US', { timeZone: this.TIMEZONE }));
+    const estDate = new Date(today.toLocaleString('en-US', { timeZone: TIMEZONE }));
     const month = estDate.toLocaleString('default', { month: 'long' });
     const day = estDate.getDate();
     const year = estDate.getFullYear();
-    this.TodayDateString = `${month} ${day}, ${year}`;
+    this.todayDateString = `${month} ${day}, ${year}`;
   }
 
   openInfo(): void {

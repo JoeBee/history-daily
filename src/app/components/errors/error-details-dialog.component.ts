@@ -2,20 +2,7 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-
-interface ErrorLog {
-  id?: string;
-  timestamp: string;
-  context: string;
-  error: {
-    message?: string;
-    stack?: string;
-    name?: string;
-  };
-  environment: string;
-  userAgent: string;
-  [key: string]: any;
-}
+import { ErrorLog } from '../../models/error-log.models';
 
 @Component({
   selector: 'app-error-details-dialog',

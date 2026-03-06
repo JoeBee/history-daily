@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { initializeApp } from 'firebase/app';
+import { getApps, initializeApp, getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc, Firestore } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { TriviaCategory } from '@app/prompts/categories';
@@ -12,8 +12,7 @@ export class FirestoreService {
     private db: Firestore;
 
     constructor() {
-        // Initialize Firebase
-        const app = initializeApp(environment.firebase);
+        const app = getApps().length === 0 ? initializeApp(environment.firebase) : getApp();
         this.db = getFirestore(app);
     }
 

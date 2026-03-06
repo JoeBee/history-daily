@@ -27,14 +27,6 @@ export class AnalyticsService {
         }
     }
 
-    public pageView(url: string): void {
-        if (typeof gtag !== 'undefined') {
-            gtag('config', this.GA_MEASUREMENT_ID, {
-                page_path: url
-            });
-        }
-    }
-
     // Quiz-specific tracking methods
     public trackQuizStart(quizId: string): void {
         this.eventEmitter(

@@ -15,11 +15,12 @@ import { AnalyticsService } from '../../services/analytics.service';
 import { FirestoreService } from '../../services/firestore.service';
 import { GeminiService } from '../../services/gemini.service';
 import { promptQuestionsGenerator_Categories as promptGenerator } from '../../prompts/history-prompts';
+import { getScoreDescription } from '../../utils/quiz.utils';
+import { TIMEZONE } from '../../config/constants';
 import { potentialCategories, TriviaCategory } from '@app/prompts/categories';
 import { Question, QuizResults } from '../../models/quiz.models';
 
 
-// Constants
 const QUIZ_CONSTANTS = {
   QUESTIONS_COUNT: 5,
   MAX_ANSWER_LENGTH: 35,
@@ -29,7 +30,7 @@ const QUIZ_CONSTANTS = {
   MAX_SCORE: 100,
   PERFECT_SCORE: 100,
   CATEGORY_START_DATE: '2025-01-01T00:00:00',
-  TIMEZONE: 'America/New_York',
+  TIMEZONE,
   GEMINI_MODEL: 'gemini-2.5-flash',
   FOCUS_DELAY: 100,
   INPUT_FOCUS_DELAY: 100
@@ -481,7 +482,7 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
 
   areAllQuestionsAnswered(questions: Question[]): boolean {
     return questions.every(q =>
-      q.user_answer !== undefined && q.user_answer.trim() !== '');
+      q.user_answer !== undefined && (q.user_answer ?? '').trim() !== '');
   }
 
   async submitAnswer(index: number): Promise<void> {
@@ -532,11 +533,8 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
             inputs[inputs.length - 1].nativeElement.focus();
           }
         }, QUIZ_CONSTANTS.INPUT_FOCUS_DELAY);
-      } else {
-        if (this.areAllQuestionsAnswered(this.questions)) {
-          this.currentQuestionIndex++;
-          this.saveResults();
-        }
+      } else if (this.areAllQuestionsAnswered(this.questions)) {
+        this.currentQuestionIndex++;
       }
       this.saveResults();
 
@@ -600,15 +598,13 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getScoreDescription(): string {
-    if (this.questions.length === 0) {
-      return '';
-    }
-    const score = this.totalScore / this.questions.length;
-    if (score >= 90) return "Outstanding! You're a true historian of the ages!";
-    if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
-    if (score >= 60) return "Well done! You've got a solid grasp of history's key events!";
-    if (score >= 40) return "Not bad! You're on your way to becoming a time-traveling expert!";
-    return "Keep digging! Every historian starts with curiosity!";
+    if (this.questions.length === 0) return '';
+    const results = {
+      date: this.today,
+      questions: this.questions,
+      totalScore: this.totalScore
+    };
+    return getScoreDescription(results);
   }
 
   viewResults(): void {

@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DateTime } from 'luxon';
 import { Router } from '@angular/router';
+import { TIMEZONE } from '../../config/constants';
 
 @Component({
   selector: 'app-info-dialog',
@@ -151,8 +152,6 @@ import { Router } from '@angular/router';
   `]
 })
 export class InfoDialogComponent {
-  private readonly TIMEZONE = 'America/New_York';
-
   constructor(
     public dialogRef: MatDialogRef<InfoDialogComponent>,
     private snackBar: MatSnackBar,
@@ -160,7 +159,7 @@ export class InfoDialogComponent {
   ) { }
 
   clearDailyAnswers(): void {
-    const today = DateTime.now().setZone(this.TIMEZONE).toISODate() ?? '';
+    const today = DateTime.now().setZone(TIMEZONE).toISODate() ?? '';
 
     // Clear today's localStorage entries
     localStorage.removeItem(`played_${today}`);

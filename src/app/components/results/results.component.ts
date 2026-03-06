@@ -9,7 +9,9 @@ import { DateTime } from 'luxon';
 import { ShareService } from '../../services/share.service';
 import { FirestoreService } from '../../services/firestore.service';
 import { TriviaCategory } from '@app/prompts/categories';
-import { Question, QuizResults } from '../../models/quiz.models';
+import { QuizResults } from '../../models/quiz.models';
+import { TIMEZONE } from '../../config/constants';
+import { getScoreDescription, getScoreEmoji } from '../../utils/quiz.utils';
 
 @Component({
   selector: 'app-results',
@@ -35,7 +37,7 @@ export class ResultsComponent implements OnInit {
   ) { }
 
   async ngOnInit(): Promise<void> {
-    const today = DateTime.now().setZone('America/New_York').toISODate() ?? '';
+    const today = DateTime.now().setZone(TIMEZONE).toISODate() ?? '';
     const savedResults = localStorage.getItem(`results_${today}`);
     if (savedResults) {
       try {
@@ -51,15 +53,7 @@ export class ResultsComponent implements OnInit {
   }
 
   getScoreDescription(): string {
-    if (!this.results || this.results.questions.length === 0) {
-      return '';
-    }
-    const score = this.results.totalScore / this.results.questions.length;
-    if (score >= 90) return "Outstanding! You’re a true historian of the ages!";
-    if (score >= 75) return "Excellent! Your command of the past rivals the great scholars!";
-    if (score >= 60) return "Well done! You've got a solid grasp of history’s key events!";
-    if (score >= 40) return "Not bad! You’re on your way to becoming a time-traveling expert!";
-    return "Keep digging! Every historian starts with curiosity!";
+    return getScoreDescription(this.results);
   }
 
   shareResults(): void {
@@ -71,17 +65,8 @@ export class ResultsComponent implements OnInit {
   }
 
   getScoreEmoji(): string {
-    if (!this.results || this.results.questions.length === 0) {
-      return '';
-    }
+    if (!this.results || this.results.questions.length === 0) return '';
     const score = this.results.totalScore / this.results.questions.length;
-    if (score === 100) return '🏆';
-    if (score >= 90) return '🌟';  // Star 
-    if (score >= 75) return '✨';  // Sparkles
-    if (score >= 60) return '😊';  // Smiling face
-    if (score >= 40) return '👍';  // Thumbs up
-    if (score >= 20) return '😕';
-    return '📖';  // Book
+    return getScoreEmoji(score);
   }
-
-} 
+}

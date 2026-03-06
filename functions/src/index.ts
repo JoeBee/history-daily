@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 import { fetch as undiciFetch } from "undici";
 
@@ -65,20 +65,7 @@ async function getGeminiApiKey(): Promise<string> {
     console.warn('Error reading from Firestore:', err);
   }
 
-  // Try Firebase config (legacy method)
-  const configKey = functions.config().gemini?.api_key;
-  if (configKey && configKey !== "YOUR_API_KEY") {
-    return configKey;
-  }
-
-  // Fallback to hardcoded key (should be replaced with secret)
-  const fallbackKey: string = "AIzaSyB7Bdz-VrkQgHoyv_3KXjwytG-LU-i8dJ4";
-  if (fallbackKey && fallbackKey.length > 0) {
-    console.warn("Using fallback API key. Consider setting GEMINI_API_KEY as a Firebase secret.");
-    return fallbackKey;
-  }
-
-  throw new Error("GEMINI_API_KEY not configured. Please set it using: firebase functions:secrets:set GEMINI_API_KEY");
+  throw new Error("GEMINI_API_KEY not configured. Set it using: firebase functions:secrets:set GEMINI_API_KEY");
 }
 
 interface GenerateContentRequest {
@@ -208,11 +195,12 @@ export const generateQuestions = functions.runWith({
           process.env.GOOGLE_APPLICATION_CREDENTIALS = originalCredentials;
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to generate questions";
       console.error("Error in generateQuestions:", error);
       res.status(500).json({
         success: false,
-        error: error.message || "Failed to generate questions"
+        error: message
       });
     }
   }
@@ -350,11 +338,12 @@ Correct Answer: "${data.correctAnswer}"
           process.env.GOOGLE_APPLICATION_CREDENTIALS = originalCredentials;
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to grade answer";
       console.error("Error in gradeAnswer:", error);
       res.status(500).json({
         success: false,
-        error: error.message || "Failed to grade answer"
+        error: message
       });
     }
   }

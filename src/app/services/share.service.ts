@@ -3,7 +3,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TriviaCategory } from '@app/prompts/categories';
 import { DateTime } from 'luxon';
 import { FirestoreService } from './firestore.service';
-import { Question, QuizResults } from '../models/quiz.models';
+import { QuizResults } from '../models/quiz.models';
+import { getScoreEmoji } from '../utils/quiz.utils';
 
 @Injectable({
     providedIn: 'root'
@@ -37,16 +38,6 @@ export class ShareService {
         });
     }
 
-    private getScoreEmoji(score: number): string {
-        if (score === 100) return '🏆';
-        if (score >= 90) return '🌟';  // Star 
-        if (score >= 75) return '✨';  // Sparkles
-        if (score >= 60) return '😊';  // Smiling face
-        if (score >= 40) return '👍';  // Thumbs up
-        if (score >= 20) return '😕';
-        return '📖';  // Book
-    }
-
     private generateEmailBody(results: QuizResults, category: TriviaCategory | null): string {
         const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
         let body = `My History Daily Results for ${formattedDate}\n\n`;
@@ -60,14 +51,14 @@ export class ShareService {
         let totalScore = 0;
         results.questions.forEach((q, index) => {
             const score = q.score ?? 0;
-            const emoji = this.getScoreEmoji(score);
+            const emoji = getScoreEmoji(score);
             body += `Q${index + 1}: ${score} ${emoji}\n`;
             totalScore += score;
         });
 
         const PERFECT_SCORE = 500;
         const averageScore = totalScore / results.questions.length;
-        let overallEmoji = results.totalScore === PERFECT_SCORE ? '👑' : this.getScoreEmoji(averageScore);
+        const overallEmoji = results.totalScore === PERFECT_SCORE ? '👑' : getScoreEmoji(averageScore);
 
         body += `\nTotal Score: ${results.totalScore} ${overallEmoji}`;
         body += results.totalScore === PERFECT_SCORE ? `👑👑👑👑\n\n` : '\n\n';

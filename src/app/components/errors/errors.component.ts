@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,24 +11,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { initializeApp } from 'firebase/app';
+import { getApps, initializeApp, getApp } from 'firebase/app';
 import { getFirestore, collection, getDocs, query, orderBy, limit, where, type Firestore } from 'firebase/firestore';
 import { environment } from '@environments/environment';
 import { ErrorDetailsDialogComponent } from './error-details-dialog.component';
-
-interface ErrorLog {
-  id?: string;
-  timestamp: string;
-  context: string;
-  error: {
-    message?: string;
-    stack?: string;
-    name?: string;
-  };
-  environment: string;
-  userAgent: string;
-  [key: string]: any; // For additional info
-}
+import { ErrorLog } from '../../models/error-log.models';
 
 @Component({
   selector: 'app-errors',
@@ -134,7 +121,6 @@ interface ErrorLog {
       <mat-paginator
         [pageSize]="10"
         [pageSizeOptions]="[5, 10, 25, 100]"
-        (page)="onPageChange($event)"
         aria-label="Select page">
       </mat-paginator>
     </div>
@@ -175,7 +161,7 @@ export class ErrorsComponent implements OnInit {
     private dialog: MatDialog,
     private fb: FormBuilder
   ) {
-    const app = initializeApp(environment.firebase);
+    const app = getApps().length === 0 ? initializeApp(environment.firebase) : getApp();
     this.db = getFirestore(app);
 
     this.filterForm = this.fb.group({
@@ -276,15 +262,11 @@ export class ErrorsComponent implements OnInit {
     });
   }
 
-  private compare(a: any, b: any, isAsc: boolean) {
+  private compare(a: string | number, b: string | number, isAsc: boolean): number {
     return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
   }
 
-  onPageChange(event: PageEvent) {
-    // Handle pagination if needed
-  }
-
-  showDetails(error: ErrorLog) {
+  showDetails(error: ErrorLog): void {
     this.dialog.open(ErrorDetailsDialogComponent, {
       width: '800px',
       data: error
