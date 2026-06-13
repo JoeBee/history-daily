@@ -1,5 +1,20 @@
 <div class="quiz-container">
 
+    <mat-card *ngIf="isLoading" class="status-card">
+        <mat-card-content class="loading-state">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Loading today's quiz...</p>
+        </mat-card-content>
+    </mat-card>
+
+    <mat-card *ngIf="!isLoading && loadError" class="status-card">
+        <mat-card-content>
+            <h2>Unable to load quiz</h2>
+            <p>{{ loadError }}</p>
+            <button mat-raised-button color="primary" (click)="retryLoad()">Try again</button>
+        </mat-card-content>
+    </mat-card>
+
     <mat-card *ngIf="!isOnline">
         <mat-card-content>
             <h2>You are offline</h2>
@@ -7,7 +22,7 @@
         </mat-card-content>
     </mat-card>
 
-    <ng-container *ngIf="isOnline && !hasPlayedToday && !isLoading">
+    <ng-container *ngIf="isOnline && !hasPlayedToday && !isLoading && !loadError">
         <div class="category-header">Today's Category:
             {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
 
@@ -79,6 +94,7 @@
                     <button mat-raised-button color="primary"
                         style=" white-space: nowrap; max-width: 40px; height: 40px;"
                         (click)="submitAnswer(questions.length - 1 - i)"
+                        [disabled]="!hasValidAnswer(question.user_answer)"
                         *ngIf="!question.score && (questions.length - 1 - i) === currentQuestionIndex">
                         Submit
                     </button>

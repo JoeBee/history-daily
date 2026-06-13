@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { doc, getDoc, setDoc, collection, addDoc, Firestore } from 'firebase/firestore';
 import { environment } from '@environments/environment';
@@ -46,7 +47,8 @@ const QUIZ_CONSTANTS = {
     MatInputModule,
     MatButtonModule,
     MatSnackBarModule,
-    MatIconModule
+    MatIconModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './quiz.component.html',
   styleUrls: ['./quiz.component.scss']
@@ -61,6 +63,7 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
   isOnline = navigator.onLine;
   hasPlayedToday = false;
   isLoading = true;
+  loadError: string | null = null;
   private db: Firestore;
   results: QuizResults | null = null;
   private readonly geminiModel = QUIZ_CONSTANTS.GEMINI_MODEL;
@@ -99,6 +102,17 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    await this.initializeQuiz();
+  }
+
+  async retryLoad(): Promise<void> {
+    await this.initializeQuiz();
+  }
+
+  private async initializeQuiz(): Promise<void> {
+    this.isLoading = true;
+    this.loadError = null;
+
     try {
       if (!this.isOnline) {
         this.showOfflineMessage();
@@ -123,14 +137,36 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       } else {
         await this.loadQuestions();
+
+        if (this.questions.length === 0) {
+          this.loadError = 'Unable to load today\'s quiz. The backend may be unavailable — please try again later.';
+          return;
+        }
+
         this.analyticsService.trackQuizStart(this.today);
       }
-
-      this.isLoading = false;
     } catch (error) {
-      await this.logErrorToFirebase(error, 'ngOnInit', { today: this.today });
-      this.snackBar.open('Error initializing quiz. Please refresh the page.', 'Close', { duration: 5000 });
+      this.loadError = this.getLoadErrorMessage(error);
+      console.error('Error initializing quiz:', error);
+      void this.logErrorToFirebase(error, 'initializeQuiz', { today: this.today });
+      this.snackBar.open('Error initializing quiz. Please try again.', 'Close', { duration: 5000 });
+    } finally {
+      this.isLoading = false;
     }
+  }
+
+  private getLoadErrorMessage(error: unknown): string {
+    const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+
+    if (message.includes('timed out') || message.includes('offline') || message.includes('unavailable')) {
+      return 'Unable to connect to the quiz server. The backend may be temporarily unavailable.';
+    }
+
+    if (message.includes('permission') || message.includes('suspended')) {
+      return 'The quiz backend is unavailable. Check that the Firebase project is active and billing is enabled.';
+    }
+
+    return 'Something went wrong loading the quiz. Please try again.';
   }
 
   ngAfterViewInit(): void {
@@ -143,10 +179,19 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
     }, QUIZ_CONSTANTS.FOCUS_DELAY);
   }
 
+  private withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+    return Promise.race([
+      promise,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+      )
+    ]);
+  }
+
   private async loadQuestions(): Promise<void> {
     try {
       const docRef = doc(this.db, 'daily_data', this.today);
-      const docSnapshot = await getDoc(docRef);
+      const docSnapshot = await this.withTimeout(getDoc(docRef), 10000, 'loadQuestions');
 
       if (docSnapshot.exists()) {
         const data = docSnapshot.data() as QuizResults;
@@ -177,8 +222,8 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
         await this.generateQuestions();
       }
     } catch (error) {
-      await this.logErrorToFirebase(error, 'loadQuestions', { today: this.today });
-      throw error; // Re-throw to be caught by ngOnInit
+      void this.logErrorToFirebase(error, 'loadQuestions', { today: this.today });
+      throw error;
     }
   }
 
@@ -458,6 +503,12 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
         'Close',
         { duration: 10000 }
       );
+    } else if (errorMessage.includes('blocked') || errorMessage.includes('blocked-keys')) {
+      this.snackBar.open(
+        'Gemini API key was blocked by Google. Create a new key and update the GEMINI_API_KEY Firebase Functions secret.',
+        'Close',
+        { duration: 12000 }
+      );
     } else if (errorMessage.includes('not found') || errorMessage.includes('404')) {
       // Model not found error
       this.snackBar.open(
@@ -480,13 +531,17 @@ export class QuizComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  hasValidAnswer(answer: string | undefined): boolean {
+    return (answer ?? '').trim().length > 0;
+  }
+
   areAllQuestionsAnswered(questions: Question[]): boolean {
-    return questions.every(q =>
-      q.user_answer !== undefined && (q.user_answer ?? '').trim() !== '');
+    return questions.every(q => this.hasValidAnswer(q.user_answer));
   }
 
   async submitAnswer(index: number): Promise<void> {
-    if (!this.questions[index]?.user_answer?.trim()) {
+    if (!this.hasValidAnswer(this.questions[index]?.user_answer)) {
+      this.snackBar.open('Please enter an answer before submitting.', 'Close', { duration: 3000 });
       return;
     }
 

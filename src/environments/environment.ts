@@ -8,6 +8,6 @@ export const environment = {
         messagingSenderId: "80345856175",
         appId: "1:80345856175:web:9d4e9aa68104fbc9623c5a",
         measurementId: "G-TXRHMEW26P"
-    },
-    geminiApiKey: "AIzaSyApNs8hfB0PwnwyZ3Nh1DGUiH566BPaBfs"
+    }
+    // geminiApiKey: unused - Gemini is called via Firebase Functions
 }; 

@@ -29,10 +29,19 @@ export class FirestoreService {
      * @param date - The date in ISO format (e.g., '2025-01-15')
      * @returns Promise<TriviaCategory | null> - The category for the given date
      */
+    private withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+        return Promise.race([
+            promise,
+            new Promise<T>((_, reject) =>
+                setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+            )
+        ]);
+    }
+
     async getCategoryFromFirebase(date: string): Promise<TriviaCategory | null> {
         try {
             const docRef = doc(this.db, 'daily_data', date);
-            const docSnapshot = await getDoc(docRef);
+            const docSnapshot = await this.withTimeout(getDoc(docRef), 10000, 'getCategoryFromFirebase');
 
             if (docSnapshot.exists()) {
                 const data = docSnapshot.data() as QuizResults;
