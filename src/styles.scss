@@ -1,226 +1,217 @@
 @use '@angular/material' as mat;
-@import 'bootstrap/dist/css/bootstrap.min.css';
-/* You can add global styles to this file, and also import other style files */
 
 @include mat.core();
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
 $primary: mat.define-palette(mat.$indigo-palette);
-$accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$accent: mat.define-palette(mat.$amber-palette, 700, 500, 900);
 $warn: mat.define-palette(mat.$red-palette);
 
-// Create the theme object (a Sass map containing all of the palettes).
-$theme: mat.define-light-theme((color: (primary: $primary,
-                accent: $accent,
-                warn: $warn,
-            ),
-            typography: mat.define-typography-config(),
-            density: 0,
-        ));
+$theme: mat.define-light-theme((
+    color: (
+        primary: $primary,
+        accent: $accent,
+        warn: $warn,
+    ),
+    typography: mat.define-typography-config(
+        $font-family: "'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif",
+    ),
+    density: 0,
+));
 
-// Include theme styles for core and each component used in your app.
 @include mat.all-component-themes($theme);
 
-// Dark theme
-.dark-theme {
-    $dark-primary: mat.define-palette(mat.$blue-grey-palette);
-    $dark-accent: mat.define-palette(mat.$amber-palette, A200, A100, A400);
-    $dark-warn: mat.define-palette(mat.$deep-orange-palette);
-    $dark-theme: mat.define-dark-theme((color: (primary: $dark-primary,
-                    accent: $dark-accent,
-                    warn: $dark-warn,
-                ),
-                typography: mat.define-typography-config(),
-                density: 0,
-            ));
-    @include mat.all-component-colors($dark-theme);
+$dark-primary: mat.define-palette(mat.$indigo-palette, 600, 400, 800);
+$dark-accent: mat.define-palette(mat.$amber-palette, A200, A100, A400);
+$dark-warn: mat.define-palette(mat.$red-palette, 300, 200, 400);
+$dark-theme: mat.define-dark-theme((
+    color: (
+        primary: $dark-primary,
+        accent: $dark-accent,
+        warn: $dark-warn,
+    ),
+    typography: mat.define-typography-config(
+        $font-family: "'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif",
+    ),
+    density: 0,
+));
+
+:root {
+    --hd-font-serif: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
+    --hd-bg: #f6f4ef;
+    --hd-surface: #ffffff;
+    --hd-surface-subtle: #ece8df;
+    --hd-surface-muted: #f7f5f0;
+    --hd-border: #dcd6c8;
+    --hd-text: rgba(0, 0, 0, 0.87);
+    --hd-text-muted: #5c5850;
+    --hd-accent: #3f51b5;
+    --hd-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --hd-perfect-bg: #e8f5e9;
+    --hd-perfect-border: #81c784;
+    --hd-perfect-text: #2e7d32;
+    --hd-good-bg: #e8eaf6;
+    --hd-good-border: #7986cb;
+    --hd-good-text: #283593;
+    --hd-wrong-bg: #ffebee;
+    --hd-wrong-border: #e57373;
+    --hd-wrong-text: #c62828;
+    --hd-highlight-bg: #fef08a;
+    --hd-highlight-text: #1c1917;
+    --hd-scrollbar-track: #ece8df;
+    --hd-scrollbar-thumb: #b5afa2;
+    --hd-scrollbar-thumb-hover: #8a8375;
 }
 
-// Global styles
+body.dark-theme {
+    @include mat.all-component-colors($dark-theme);
+
+    --hd-bg: #16191e;
+    --hd-surface: #22272f;
+    --hd-surface-subtle: #2b313c;
+    --hd-surface-muted: #1c2128;
+    --hd-border: #3b4352;
+    --hd-text: #f1f4f8;
+    --hd-text-muted: #b4becd;
+    --hd-accent: #8c9eff;
+    --hd-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    --hd-perfect-bg: rgba(76, 175, 80, 0.2);
+    --hd-perfect-border: #66bb6a;
+    --hd-perfect-text: #81c784;
+    --hd-good-bg: rgba(121, 134, 203, 0.22);
+    --hd-good-border: #7986cb;
+    --hd-good-text: #c5cae9;
+    --hd-wrong-bg: rgba(239, 83, 80, 0.2);
+    --hd-wrong-border: #ef5350;
+    --hd-wrong-text: #ef9a9a;
+    --hd-highlight-bg: rgba(250, 204, 21, 0.28);
+    --hd-highlight-text: #fef08a;
+    --hd-scrollbar-track: #1c2128;
+    --hd-scrollbar-thumb: #4c566a;
+    --hd-scrollbar-thumb-hover: #67748e;
+
+    .mat-toolbar.mat-primary {
+        background-color: #28336e;
+        color: #ffffff;
+        border-bottom: 1px solid var(--hd-border);
+    }
+
+    .mat-mdc-raised-button.mat-primary:not(:disabled) {
+        background-color: #3949ab;
+        color: #ffffff;
+    }
+
+    .mat-mdc-outlined-button.mat-warn:not(:disabled) {
+        color: #ff8a80;
+        border-color: rgba(255, 138, 128, 0.55);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html,
 body {
     height: 100%;
     margin: 0;
-    font-family: 'Book Antiqua', serif;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: var(--hd-font-serif);
 }
 
 body {
-    background-color: #fafafa;
-    color: rgba(0, 0, 0, 0.87);
+    background-color: var(--hd-bg);
+    color: var(--hd-text);
 }
 
-.dark-theme body {
-    background-color: #303030;
-    color: #fff;
-}
-
-// Custom scrollbar
 ::-webkit-scrollbar {
     width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--hd-scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #888;
+    background: var(--hd-scrollbar-thumb);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: var(--hd-scrollbar-thumb-hover);
 }
 
-// Utility classes
-.text-center {
-    text-align: center;
-}
-
-.mt-2 {
-    margin-top: 1rem;
-}
-
-.mb-2 {
-    margin-bottom: 1rem;
-}
-
-.p-2 {
-    padding: 1rem;
-}
-
-// Animation classes
-.fade-in {
-    animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-.slide-in {
-    animation: slideIn 0.3s ease-out;
-}
-
-@keyframes slideIn {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-// Responsive design
-@media (max-width: 768px) {
-    .container {
-        padding: 0.5rem;
-    }
-}
-
-// Material Design overrides
 .mat-mdc-card {
-    margin: 1rem 0;
-    transition: transform 0.2s ease;
-}
-
-.mat-mdc-card:hover {
-    transform: translateY(-2px);
-}
-
-// Custom button styles
-.custom-button {
-    border-radius: 4px;
-    padding: 8px 16px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-
-// History banner style
-.history-banner {
-    background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
-    color: white;
-    padding: 0.5rem 0;
-    text-align: center;
-    margin-bottom: 0.5rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-// Quiz container styles
-.quiz-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 1rem;
-}
-
-// Question styles
-.question-card {
-    margin-bottom: 1.5rem;
-    border-radius: 8px;
-    // overflow: hidden;
-}
-
-// Score display styles
-.score-display {
-    font-size: 1.2rem;
-    font-weight: bold;
-    padding: 0.5rem;
-    border-radius: 4px;
-    margin-left: 1rem;
-}
-
-// Perfect answer animation
-@keyframes perfectAnswer {
-    0% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.1);
-    }
-
-    100% {
-        transform: scale(1);
-    }
+    background-color: var(--hd-surface) !important;
+    color: var(--hd-text);
+    border: 1px solid var(--hd-border);
+    box-shadow: var(--hd-shadow) !important;
+    border-radius: 10px !important;
 }
 
 .perfect-answer {
-    animation: perfectAnswer 0.5s ease;
-    color: #4caf50;
-}
-
-// Wrong answer animation
-@keyframes wrongAnswer {
-    0% {
-        transform: translateX(0);
-    }
-
-    25% {
-        transform: translateX(-5px);
-    }
-
-    75% {
-        transform: translateX(5px);
-    }
-
-    100% {
-        transform: translateX(0);
-    }
+    color: var(--hd-perfect-text);
 }
 
 .wrong-answer {
-    animation: wrongAnswer 0.5s ease;
-    color: #f44336;
+    color: var(--hd-wrong-text);
+}
+
+.correct-answer-highlight {
+    background-color: var(--hd-highlight-bg);
+    color: var(--hd-highlight-text);
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-style: normal;
+}
+
+.category-header {
+    width: 100%;
+    text-align: center;
+    background-color: var(--hd-surface-subtle);
+    border: 1px solid var(--hd-border);
+    padding: 12px 16px;
+    border-radius: 10px;
+
+    .category-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--hd-text);
+    }
+
+    .category-description {
+        margin-top: 4px;
+        font-size: 0.92rem;
+        font-style: italic;
+        color: var(--hd-text-muted);
+    }
+}
+
+.countdown-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: var(--hd-surface-subtle);
+    border: 1px solid var(--hd-border);
+    color: var(--hd-text-muted);
+    font-size: 0.9rem;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+
+    strong {
+        color: var(--hd-text);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &.centered {
+        margin: 0 auto 18px;
+    }
 }

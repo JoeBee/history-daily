@@ -23,8 +23,6 @@ lerna-debug.log
 *.ngfactory.ts
 *.ngsummary.json
 *.shim.ts
-*.spec.ts
-*.spec.js
 
 # IDEs and editors
 .idea/

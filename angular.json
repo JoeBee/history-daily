@@ -39,9 +39,7 @@
                                 "node_modules"
                             ]
                         },
-                        "scripts": [
-                            "bootstrap/dist/js/bootstrap.bundle.min.js"
-                        ],
+                        "scripts": [],
                         "fileReplacements": [
                             {
                                 "replace": "src/environments/environment.ts",
@@ -52,9 +50,12 @@
                     "configurations": {
                         "production": {
                             "optimization": {
+                                "scripts": true,
                                 "styles": {
+                                    "minify": true,
                                     "inlineCritical": false
-                                }
+                                },
+                                "fonts": false
                             },
                             "budgets": [
                                 {
@@ -122,9 +123,7 @@
                                 "node_modules"
                             ]
                         },
-                        "scripts": [
-                            "bootstrap/dist/js/bootstrap.bundle.min.js"
-                        ]
+                        "scripts": []
                     }
                 }
             }

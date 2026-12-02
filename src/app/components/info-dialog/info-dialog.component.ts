@@ -7,6 +7,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DateTime } from 'luxon';
 import { Router } from '@angular/router';
 import { TIMEZONE } from '../../config/constants';
+import { QuizStorageService } from '../../services/quiz-storage.service';
 
 @Component({
   selector: 'app-info-dialog',
@@ -14,140 +15,102 @@ import { TIMEZONE } from '../../config/constants';
   imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatSnackBarModule],
   template: `
     <div class="dialog-container">
-      <button mat-icon-button class="close-button" (click)="dialogRef.close()" aria-label="Close dialog">
-        <mat-icon>close</mat-icon>
-      </button>
-      
-      <h2 mat-dialog-title>Time Traveler's Guide</h2>
+      <div class="dialog-header">
+        <div class="header-title">
+          <img src="assets/icons/parchment_1991929.png" alt="" class="dialog-emblem" width="32" height="32" />
+          <h2 mat-dialog-title>Time Traveler's Guide</h2>
+        </div>
+        <button mat-icon-button (click)="dialogRef.close()" aria-label="Close dialog">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
       <mat-dialog-content>
-        <ul>
+        <ul class="guide-list">
           <li>Answer 5 history questions each day</li>
-          <li>Get points based on your accuracy</li>
-          <li>Answers are case-insensitive</li>
-          <li>Max. 35 character answers</li>
-          <li>Questions are different each day</li>
-          <li>You can only play once per day</li>
-          <li>Embark on a new journey through history each day to test your knowledge as a true time traveler</li>
+          <li>Earn up to 100 points per question based on accuracy</li>
+          <li>Answers are case-insensitive (max 35 characters)</li>
+          <li>A new category and fresh questions appear every day</li>
+          <li>Share your daily score with friends when you finish</li>
         </ul>
       </mat-dialog-content>
+
       <mat-dialog-actions>
-        <div class="clear-answers-section">
-          <button mat-button class="clear-button" color="warn" (click)="clearDailyAnswers()">
-            <span>Clear Daily Answers</span>
-            <span class="clear-description">You will be able to<br>retake today's quiz</span>
-          </button>
-        </div>
+        <button mat-stroked-button color="warn" class="reset-button" (click)="clearDailyAnswers()">
+          <mat-icon>restart_alt</mat-icon>
+          Reset Today's Quiz
+        </button>
         <span class="spacer"></span>
-        <button mat-button class="close-action-button" (click)="dialogRef.close()">Close</button>
+        <button mat-raised-button color="primary" (click)="dialogRef.close()">Got it</button>
       </mat-dialog-actions>
     </div>
   `,
   styles: [`
     .dialog-container {
-      position: relative;
-      background-image: url('/assets/icons/parchment_1991929.png');
-      background-repeat: repeat;
-      background-size: 200px 200px;
-      background-position: center;
-      background-blend-mode: multiply;
-      background-color: rgba(255, 255, 255, 0.95);
-      padding: 20px;
-      border-radius: 4px;
+      background-color: var(--hd-surface);
+      color: var(--hd-text);
+      padding: 8px 4px;
     }
 
-    .close-button {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 10;
-      background-color: rgba(255, 255, 255, 0.9);
-      border: 1px solid #ccc;
-    }
-
-    .close-button:hover {
-      background-color: rgba(255, 255, 255, 1);
-    }
-
-    h2 {
-      margin: 0;
-      padding: 10px 15px;
-      background-color: #e0e0e0;
-      border-radius: 4px;
-      display: inline-flex;
+    .dialog-header {
+      display: flex;
       align-items: center;
-      padding-right: 50px;
+      justify-content: space-between;
+      padding: 8px 12px 4px 20px;
+      border-bottom: 1px solid var(--hd-border);
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dialog-emblem {
+      flex-shrink: 0;
+    }
+
+    h2[mat-dialog-title] {
+      margin: 0;
+      padding: 0;
+      font-family: var(--hd-font-serif);
+      font-size: 1.3rem;
+      color: var(--hd-text);
     }
 
     mat-dialog-content {
-      padding: 20px;
-      position: relative;
-      z-index: 1;
+      padding: 16px 24px !important;
     }
 
-    ul {
+    .guide-list {
+      margin: 0;
       padding-left: 20px;
-      background-color: rgba(255, 255, 255, 0.8);
-      padding: 15px 20px 15px 35px;
-      border-radius: 4px;
-    }
 
-    li {
-      margin-bottom: 10px;
-      line-height: 1.5;
-      color: #000000;
+      li {
+        margin-bottom: 10px;
+        line-height: 1.5;
+        color: var(--hd-text);
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
     }
 
     mat-dialog-actions {
-      position: relative;
-      z-index: 1;
-      padding-top: 10px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      padding: 12px 20px 12px !important;
+      border-top: 1px solid var(--hd-border);
     }
 
-    .clear-answers-section {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .clear-button {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      font-size: 12px;
-      padding: 16px 12px;
-      min-width: auto;
-      min-height: 60px;
-      line-height: 1.2;
-      background-color: rgba(255, 255, 255, 0.9);
-      border: 2px solid #f44336;
-      border-radius: 4px;
-    }
-
-    .clear-button span {
-      display: block;
-    }
-
-    .clear-description {
-      margin: 0;
-      margin-top: 2px;
-      font-size: 10px;
-      font-style: italic;
-      color: #666;
+    .reset-button {
+      font-size: 0.85rem;
     }
 
     .spacer {
       flex: 1 1 auto;
-    }
-
-    .close-action-button {
-      background-color: #e0e0e0;
-    }
-
-    .close-action-button:hover {
-      background-color: #d0d0d0;
     }
   `]
 })
@@ -155,27 +118,21 @@ export class InfoDialogComponent {
   constructor(
     public dialogRef: MatDialogRef<InfoDialogComponent>,
     private snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private quizStorage: QuizStorageService
   ) { }
 
   clearDailyAnswers(): void {
     const today = DateTime.now().setZone(TIMEZONE).toISODate() ?? '';
+    this.quizStorage.clearResults(today);
 
-    // Clear today's localStorage entries
-    localStorage.removeItem(`played_${today}`);
-    localStorage.removeItem(`results_${today}`);
-
-    // Show confirmation message
     this.snackBar.open('Daily answers cleared! You can now retake today\'s quiz.', 'Close', {
       duration: 3000
     });
 
-    // Close the dialog
     this.dialogRef.close();
-
-    // Navigate to home/quiz page and reload
     this.router.navigate(['/']).then(() => {
       window.location.reload();
     });
   }
-} 
+}

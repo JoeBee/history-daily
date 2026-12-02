@@ -5,13 +5,12 @@
     "noUnusedLocals": true,
     "outDir": "lib",
     "sourceMap": true,
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
-    "target": "es2017"
+    "target": "es2020"
   },
   "compileOnSave": true,
   "include": [
     "src"
   ]
 }
-

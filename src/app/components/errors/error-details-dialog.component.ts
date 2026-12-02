@@ -14,35 +14,35 @@ import { ErrorLog } from '../../models/error-log.models';
       <div class="error-details">
         <div class="detail-row">
           <strong>Timestamp:</strong>
-          <span>{{data.timestamp | date:'medium'}}</span>
+          <span>{{ data.timestamp | date:'medium' }}</span>
         </div>
         <div class="detail-row">
           <strong>Context:</strong>
-          <span>{{data.context}}</span>
+          <span>{{ data.context }}</span>
         </div>
         <div class="detail-row">
           <strong>Environment:</strong>
-          <span>{{data.environment}}</span>
+          <span>{{ data.environment }}</span>
         </div>
         <div class="detail-row">
           <strong>Error Name:</strong>
-          <span>{{data.error.name || 'N/A'}}</span>
+          <span>{{ errorName }}</span>
         </div>
         <div class="detail-row">
           <strong>Error Message:</strong>
-          <span>{{data.error.message || 'N/A'}}</span>
+          <span>{{ errorMessage }}</span>
         </div>
-        <div class="detail-row" *ngIf="data.error.stack">
+        <div class="detail-row" *ngIf="errorStack">
           <strong>Stack Trace:</strong>
-          <pre>{{data.error.stack}}</pre>
+          <pre>{{ errorStack }}</pre>
         </div>
         <div class="detail-row">
           <strong>User Agent:</strong>
-          <span>{{data.userAgent}}</span>
+          <span>{{ data.userAgent }}</span>
         </div>
         <div class="detail-row" *ngFor="let key of additionalInfoKeys">
-          <strong>{{key}}:</strong>
-          <pre>{{data[key] | json}}</pre>
+          <strong>{{ key }}:</strong>
+          <pre>{{ data[key] | json }}</pre>
         </div>
       </div>
     </mat-dialog-content>
@@ -52,20 +52,22 @@ import { ErrorLog } from '../../models/error-log.models';
   `,
   styles: [`
     .error-details {
-      padding: 16px;
+      padding: 8px 4px;
     }
     .detail-row {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .detail-row strong {
       display: block;
       margin-bottom: 4px;
-      color: #666;
+      color: var(--hd-text-muted);
     }
     pre {
-      background: #f5f5f5;
+      background: var(--hd-surface-muted);
+      color: var(--hd-text);
+      border: 1px solid var(--hd-border);
       padding: 8px;
-      border-radius: 4px;
+      border-radius: 6px;
       overflow-x: auto;
       margin: 0;
     }
@@ -73,14 +75,25 @@ import { ErrorLog } from '../../models/error-log.models';
 })
 export class ErrorDetailsDialogComponent {
   additionalInfoKeys: string[];
+  errorName: string;
+  errorMessage: string;
+  errorStack?: string;
 
   constructor(
     public dialogRef: MatDialogRef<ErrorDetailsDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ErrorLog
   ) {
-    // Get keys that are not part of the standard ErrorLog interface
+    if (typeof data.error === 'string') {
+      this.errorName = 'Error';
+      this.errorMessage = data.error || 'N/A';
+    } else {
+      this.errorName = data.error?.name || 'N/A';
+      this.errorMessage = data.error?.message || 'N/A';
+      this.errorStack = data.error?.stack;
+    }
+
     this.additionalInfoKeys = Object.keys(data).filter(key =>
       !['id', 'timestamp', 'context', 'error', 'environment', 'userAgent'].includes(key)
     );
   }
-} 
+}

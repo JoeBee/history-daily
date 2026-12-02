@@ -1,12 +1,11 @@
-<div class="results-container" style="margin-top: 0;">
-    <mat-card *ngIf="results" style="margin-top: 0px;">
+<div class="results-container">
+    <mat-card *ngIf="results" class="results-card">
+        <div class="category-header" *ngIf="todaysCategory">
+            <div class="category-title">Today's Category: {{ todaysCategory.category }}</div>
+            <div class="category-description">{{ todaysCategory.description }}</div>
+        </div>
 
-        <div class="category-header">Today's Category:
-            {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
-        <div class="results-header-row" style="margin-top: 0px;margin-bottom: 5px;
-        margin-left: 12px;">
-
-
+        <div class="results-header-row">
             <h2 class="results-title">Quiz Complete!</h2>
             <button mat-raised-button color="primary" (click)="shareResults()" class="share-btn">
                 <mat-icon>share</mat-icon>
@@ -14,27 +13,33 @@
             </button>
         </div>
 
-
         <mat-card-content>
             <div class="total-score">
                 <div class="score-line">
-                    <span>Your total score: {{results.totalScore}}</span>
-                    <span style="font-size:2em; vertical-align:middle; margin-left:8px;">{{ getScoreEmoji() }}</span>
+                    <span>Your total score: <strong>{{ results.totalScore }}</strong> / {{ results.questions.length * 100 }}</span>
+                    <span class="score-emoji">{{ getScoreEmoji() }}</span>
                 </div>
-                <p class="score-description">{{getScoreDescription()}}</p>
+                <p class="score-description">{{ getScoreDescription() }}</p>
+                <div class="countdown-pill">
+                    <mat-icon>schedule</mat-icon>
+                    <span>Next quiz in <strong>{{ nextQuizCountdown }}</strong></span>
+                </div>
             </div>
 
             <div class="questions-results">
-                <div *ngFor="let question of results.questions" class="question-result">
-                    <h3>Question {{question.id}}</h3>
-                    <p class="question-text">{{question.question}}</p>
-                    <div class="answer-details">
-                        <p><strong>Your Answer:</strong> {{question.user_answer}}</p>
-                        <p><strong>Correct Answer:</strong> {{question.correct_answer}}</p>
-                        <p class="score"
+                <div *ngFor="let question of results.questions; let idx = index" class="question-result">
+                    <div class="question-result-header">
+                        <h3>Question {{ idx + 1 }}</h3>
+                        <span class="score-badge"
                             [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
-                            Score: {{question.score}}
-                        </p>
+                            {{ question.score ?? 0 }} / 100
+                        </span>
+                    </div>
+                    <p class="question-text">{{ question.question }}</p>
+                    <div class="answer-details">
+                        <p><strong>Your Answer:</strong> {{ question.user_answer || '—' }}</p>
+                        <p><strong>Correct Answer:</strong> {{ question.correct_answer }}</p>
+                        <p class="explanation" *ngIf="question.explanation" [innerHTML]="question.explanation"></p>
                     </div>
                 </div>
             </div>

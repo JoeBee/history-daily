@@ -29,15 +29,15 @@
     ],
     "dataGroups": [
         {
-            "name": "api-freshness",
+            "name": "google-fonts",
             "urls": [
-                "https://history-daily.firebaseapp.com/**"
+                "https://fonts.googleapis.com/**",
+                "https://fonts.gstatic.com/**"
             ],
             "cacheConfig": {
-                "strategy": "freshness",
-                "maxSize": 100,
-                "maxAge": "1d",
-                "timeout": "10s"
+                "strategy": "performance",
+                "maxSize": 30,
+                "maxAge": "30d"
             }
         }
     ]

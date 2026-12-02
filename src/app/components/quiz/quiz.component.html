@@ -8,29 +8,43 @@
     </mat-card>
 
     <mat-card *ngIf="!isLoading && loadError" class="status-card">
-        <mat-card-content>
+        <mat-card-content class="status-content">
             <h2>Unable to load quiz</h2>
             <p>{{ loadError }}</p>
             <button mat-raised-button color="primary" (click)="retryLoad()">Try again</button>
         </mat-card-content>
     </mat-card>
 
-    <mat-card *ngIf="!isOnline">
-        <mat-card-content>
+    <mat-card *ngIf="!isOnline" class="status-card">
+        <mat-card-content class="status-content">
             <h2>You are offline</h2>
-            <p>Please check your internet connection to play the quiz.</p>
+            <p>Please check your internet connection to play today's quiz.</p>
         </mat-card-content>
     </mat-card>
 
     <ng-container *ngIf="isOnline && !hasPlayedToday && !isLoading && !loadError">
-        <div class="category-header">Today's Category:
-            {{todaysCategory?.category}}<br><i>{{todaysCategory?.description}}</i></div>
+        <div class="category-header" *ngIf="todaysCategory">
+            <div class="category-title">Today's Category: {{ todaysCategory.category }}</div>
+            <div class="category-description">{{ todaysCategory.description }}</div>
+        </div>
 
-        <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered(questions)">
+        <div class="progress-strip" *ngIf="questions.length > 0" aria-label="Quiz progress">
+            <div class="step-dots">
+                <div *ngFor="let question of questions; let idx = index; trackBy: trackByQuestionId"
+                    class="step-dot"
+                    [ngClass]="'step-' + getStepStatus(idx, question)"
+                    [attr.aria-label]="'Question ' + (idx + 1) + ': ' + getStepStatus(idx, question)">
+                    {{ idx + 1 }}
+                </div>
+            </div>
+            <div class="running-score">
+                Score: <strong>{{ totalScore }}</strong> / {{ questions.length * 100 }}
+            </div>
+        </div>
+
+        <mat-card *ngIf="currentQuestionIndex === questions.length && areAllQuestionsAnswered(questions)" class="summary-card reveal-anim">
             <mat-card-content>
-
-                <div class="results-header-row" style="margin-top: 0px;margin-bottom: 5px;
-                margin-left: 12px;">
+                <div class="results-header-row">
                     <h2 class="results-title">Quiz Complete!</h2>
                     <button mat-raised-button color="primary" (click)="shareResults()" class="share-btn">
                         <mat-icon>share</mat-icon>
@@ -38,92 +52,80 @@
                     </button>
                 </div>
 
-                <p>Your total score: {{totalScore}}
-                    <span *ngIf="totalScore / questions.length === 100">🏆</span>
-
-                    <span *ngIf="totalScore / questions.length >= 90 
-                        && totalScore / questions.length < 100">🌟</span>
-
-                    <span *ngIf="totalScore / questions.length >= 75 
-                        && totalScore / questions.length < 90">✨</span>
-
-                    <span *ngIf="totalScore / questions.length >= 60 
-                        && totalScore / questions.length < 75">😊</span>
-
-                    <span *ngIf="totalScore / questions.length >= 40 
-                        && totalScore / questions.length < 60">👍</span>
-
-                    <span *ngIf="totalScore / questions.length >= 20 
-                        && totalScore / questions.length < 40">😕</span>
-
-                    <span *ngIf="totalScore / questions.length < 20">📖</span>
-
+                <p class="total-score-line">
+                    Your total score: <strong>{{ totalScore }}</strong> / {{ questions.length * 100 }}
+                    <span class="score-emoji">{{ getAverageScoreEmoji() }}</span>
                 </p>
 
-                <p class="score-description">{{getScoreDescription()}}</p>
-            </mat-card-content>
-        </mat-card>
+                <p class="score-description">{{ getScoreDescription() }}</p>
 
-        <mat-card style="padding-top: 10px;  margin-top: 28px;" class="question-card"
-            *ngFor="let question of questions.slice().reverse(); let i = index"
-            [style.display]="(questions.length - 1 - i) <= currentQuestionIndex ? 'block' : 'none'"
-            [ngClass]="{'current-question': (questions.length - 1 - i) === currentQuestionIndex}">
-            <mat-card-content>
-                <div class="question-header">
-                    <h3>Question {{questions.length - i}} of 5</h3>
-                    <p class="question-text">{{question.question}}
-                        <span class="question-text" style="color: gray;font-size: 20px;">
-                            {{(questions.length - 1 - i) < currentQuestionIndex ? question.user_answer : '' }} </span>
-                    </p>
-                </div>
-
-                <!-- ------------------------------ -->
-
-                <div *ngIf="(questions.length - 1 - i) >= currentQuestionIndex"
-                    style="align-items: center; gap: 8px; width: 100%; flex-wrap: nowrap; min-width: 0;">
-
-                    <mat-form-field appearance="outline" style="white-space: nowrap; width: 60%; 
-                        margin-right: 10px;">
-
-                        <input matInput [(ngModel)]="question.user_answer" [id]="'focus-target_' + question.id"
-                            (keyup.enter)="submitAnswer(questions.length - 1 - i)" maxlength="35" placeholder="Answer"
-                            [style.visibility]="(questions.length - 1 - i) < currentQuestionIndex ? 'hidden' : 'visible'"
-                            #answerInput>
-                    </mat-form-field>
-
-                    <button mat-raised-button color="primary"
-                        style=" white-space: nowrap; max-width: 40px; height: 40px;"
-                        (click)="submitAnswer(questions.length - 1 - i)"
-                        [disabled]="!hasValidAnswer(question.user_answer)"
-                        *ngIf="!question.score && (questions.length - 1 - i) === currentQuestionIndex">
-                        Submit
-                    </button>
-                </div>
-                <!-- -------------------- -->
-
-                <div *ngIf="(questions.length - 1 - i) < currentQuestionIndex" class="score-display"
-                    [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
-                    <div class="score-info">
-                        <span class="score">Score: {{question.score}}
-                            <span *ngIf="question.score !== undefined && question.score === 100">🏆</span>
-                            <span
-                                *ngIf="question.score !== undefined && question.score >= 80 && question.score < 100">🌟</span>
-                            <span
-                                *ngIf="question.score !== undefined && question.score >= 50 && question.score < 80">👍</span>
-                            <span *ngIf="question.score !== undefined && question.score < 50">😕</span>
-                        </span>
-                        <span class="explanation" [innerHTML]="question.explanation"></span>
-                    </div>
+                <div class="countdown-pill">
+                    <mat-icon>schedule</mat-icon>
+                    <span>Next quiz in <strong>{{ nextQuizCountdown }}</strong></span>
                 </div>
             </mat-card-content>
         </mat-card>
 
+        <div class="questions-stack">
+            <ng-container *ngFor="let question of questions; let idx = index; trackBy: trackByQuestionId">
+                <mat-card *ngIf="idx <= currentQuestionIndex" class="question-card reveal-anim"
+                    [ngClass]="{'current-question': idx === currentQuestionIndex}">
+                    <mat-card-content>
+                        <div class="question-header">
+                            <h3>Question {{ idx + 1 }} of {{ questions.length }}</h3>
+                            <p class="question-text">
+                                {{ question.question }}
+                                <span class="submitted-answer" *ngIf="idx < currentQuestionIndex && question.user_answer">
+                                    — {{ question.user_answer }}
+                                </span>
+                            </p>
+                        </div>
+
+                        <div *ngIf="idx === currentQuestionIndex && question.score === undefined" class="answer-row">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="answer-field">
+                                <mat-label>Your answer</mat-label>
+                                <input matInput [(ngModel)]="question.user_answer"
+                                    [id]="'focus-target_' + question.id"
+                                    (keyup.enter)="submitAnswer(idx)"
+                                    [disabled]="isSubmitting"
+                                    [maxlength]="maxAnswerLength"
+                                    placeholder="Type your answer..."
+                                    autocomplete="off"
+                                    #answerInput>
+                            </mat-form-field>
+
+                            <button mat-raised-button color="primary" class="submit-btn"
+                                (click)="submitAnswer(idx)"
+                                [disabled]="isSubmitting || !hasValidAnswer(question.user_answer)">
+                                <mat-spinner *ngIf="isSubmitting" diameter="18" class="btn-spinner"></mat-spinner>
+                                <span>{{ isSubmitting ? 'Grading...' : 'Submit' }}</span>
+                            </button>
+                        </div>
+
+                        <div *ngIf="idx < currentQuestionIndex" class="score-display reveal-anim"
+                            [ngClass]="{'perfect-answer': question.score === 100, 'wrong-answer': question.score !== undefined && question.score < 50}">
+                            <div class="score-info">
+                                <span class="score">
+                                    Score: {{ question.score ?? 0 }} / 100
+                                    <span class="score-emoji">{{ getQuestionEmoji(question.score) }}</span>
+                                </span>
+                                <span class="explanation" [innerHTML]="question.explanation"></span>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </ng-container>
+        </div>
     </ng-container>
 
-    <mat-card *ngIf="hasPlayedToday">
-        <mat-card-content>
+    <mat-card *ngIf="hasPlayedToday" class="status-card reveal-anim">
+        <mat-card-content class="status-content">
             <h2>You've already played today!</h2>
             <p>Come back tomorrow to continue your daily journey through time.</p>
+            <div class="countdown-pill centered">
+                <mat-icon>schedule</mat-icon>
+                <span>Next quiz in <strong>{{ nextQuizCountdown }}</strong></span>
+            </div>
             <button mat-raised-button color="primary" (click)="viewResults()">
                 View Today's Results
             </button>

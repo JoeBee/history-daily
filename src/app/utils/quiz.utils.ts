@@ -1,4 +1,6 @@
+import { DateTime } from 'luxon';
 import { QuizResults } from '../models/quiz.models';
+import { TIMEZONE } from '../config/constants';
 
 /** Returns a human-readable score description based on average score */
 export function getScoreDescription(results: QuizResults | null): string {
@@ -22,4 +24,16 @@ export function getScoreEmoji(score: number): string {
   if (score >= 40) return '👍';
   if (score >= 20) return '😕';
   return '📖';
+}
+
+/** Formats remaining time until the next midnight in the quiz timezone */
+export function getTimeUntilNextQuiz(timezone: string = TIMEZONE): string {
+  const now = DateTime.now().setZone(timezone);
+  const nextMidnight = now.plus({ days: 1 }).startOf('day');
+  const diff = nextMidnight.diff(now, ['hours', 'minutes', 'seconds']);
+  const hours = Math.max(0, Math.floor(diff.hours));
+  const minutes = Math.max(0, Math.floor(diff.minutes));
+  const seconds = Math.max(0, Math.floor(diff.seconds));
+  const pad = (n: number): string => n.toString().padStart(2, '0');
+  return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
 }

@@ -1,5 +1,13 @@
-import { Routes } from '@angular/router';
-import { ErrorsComponent } from './components/errors/errors.component';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
+import { environment } from '@environments/environment';
+
+const devOnlyGuard: CanActivateFn = () => {
+    if (!environment.production) {
+        return true;
+    }
+    return inject(Router).createUrlTree(['/']);
+};
 
 export const routes: Routes = [
     {
@@ -12,10 +20,11 @@ export const routes: Routes = [
     },
     {
         path: 'errors',
-        component: ErrorsComponent
+        canActivate: [devOnlyGuard],
+        loadComponent: () => import('./components/errors/errors.component').then(m => m.ErrorsComponent)
     },
     {
         path: '**',
         redirectTo: ''
     }
-]; 
+];

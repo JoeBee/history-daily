@@ -5,17 +5,17 @@ import { BehaviorSubject } from 'rxjs';
     providedIn: 'root'
 })
 export class ThemeService {
+    private readonly storageKey = 'theme';
     private themeSubject = new BehaviorSubject<boolean>(false);
     isDarkTheme$ = this.themeSubject.asObservable();
 
     constructor() {
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) {
-            this.themeSubject.next(savedTheme === 'dark');
+        const savedTheme = localStorage.getItem(this.storageKey);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+            this.applyTheme(savedTheme === 'dark', false);
         } else {
-            // Check system preference
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            this.themeSubject.next(prefersDark);
+            const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+            this.applyTheme(prefersDark, false);
         }
     }
 
@@ -24,8 +24,18 @@ export class ThemeService {
     }
 
     setTheme(isDark: boolean): void {
+        this.applyTheme(isDark, true);
+    }
+
+    toggleTheme(): void {
+        this.applyTheme(!this.themeSubject.value, true);
+    }
+
+    private applyTheme(isDark: boolean, persist: boolean): void {
         this.themeSubject.next(isDark);
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        if (persist) {
+            localStorage.setItem(this.storageKey, isDark ? 'dark' : 'light');
+        }
         document.body.classList.toggle('dark-theme', isDark);
     }
-} 
+}

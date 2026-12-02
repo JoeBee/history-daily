@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TriviaCategory } from '@app/prompts/categories';
 import { DateTime } from 'luxon';
-import { FirestoreService } from './firestore.service';
 import { QuizResults } from '../models/quiz.models';
 import { getScoreEmoji } from '../utils/quiz.utils';
 
@@ -10,20 +9,16 @@ import { getScoreEmoji } from '../utils/quiz.utils';
     providedIn: 'root'
 })
 export class ShareService {
-    constructor(
-        private snackBar: MatSnackBar,
-        private firestoreService: FirestoreService
-    ) { }
+    constructor(private snackBar: MatSnackBar) { }
 
     shareResults(results: QuizResults | null, category: TriviaCategory | null): void {
         if (!results) {
             return;
         }
 
-        const emailBody = this.generateEmailBody(results, category);
+        const shareText = this.generateShareText(results, category);
 
-        // Copy to clipboard
-        navigator.clipboard.writeText(emailBody).then(() => {
+        navigator.clipboard.writeText(shareText).then(() => {
             this.snackBar.open('Results copied to clipboard', 'Close', {
                 duration: 2000,
                 horizontalPosition: 'center',
@@ -38,14 +33,12 @@ export class ShareService {
         });
     }
 
-    private generateEmailBody(results: QuizResults, category: TriviaCategory | null): string {
+    private generateShareText(results: QuizResults, category: TriviaCategory | null): string {
         const formattedDate = DateTime.fromISO(results.date).toFormat('MM-dd-yyyy');
         let body = `My History Daily Results for ${formattedDate}\n\n`;
 
         if (category) {
             body += `🌍 Today's Category: ${category.category}\n\n`;
-        } else {
-            body += '\n';
         }
 
         let totalScore = 0;
@@ -56,15 +49,14 @@ export class ShareService {
             totalScore += score;
         });
 
-        const PERFECT_SCORE = 500;
-        const averageScore = totalScore / results.questions.length;
-        const overallEmoji = results.totalScore === PERFECT_SCORE ? '👑' : getScoreEmoji(averageScore);
+        const perfectScore = results.questions.length * 100;
+        const averageScore = results.questions.length > 0 ? totalScore / results.questions.length : 0;
+        const overallEmoji = results.totalScore === perfectScore ? '👑' : getScoreEmoji(averageScore);
 
         body += `\nTotal Score: ${results.totalScore} ${overallEmoji}`;
-        body += results.totalScore === PERFECT_SCORE ? `👑👑👑👑\n\n` : '\n\n';
-        body += `📜 Take your own daily history quiz at https://history-daily.com/\n`;
+        body += results.totalScore === perfectScore ? '👑👑👑👑\n\n' : '\n\n';
+        body += '📜 Take your own daily history quiz at https://history-daily.com/\n';
 
         return body;
     }
 }
-
